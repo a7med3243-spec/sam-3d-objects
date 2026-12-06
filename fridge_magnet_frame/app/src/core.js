@@ -134,6 +134,53 @@ var NP = (function () {
     });
     return new Float32Array(T.a);
   }
+  // top of one terrace polygon p at height z, with the next level's polygons (kids) cut out
+  function topRegion(T, p, kids, z) {
+    var exts = kids.map(function (k) { return k[0]; });
+    var topLevel = exts.filter(function (e, i) {
+      return !kids.some(function (q, j) { return j !== i && q.slice(1).some(function (h) { return inside(e[0], h); }); });
+    });
+    cap(T, p[0], p.slice(1).concat(topLevel), z, true);
+    kids.forEach(function (q) {
+      q.slice(1).forEach(function (h) {
+        var nested = exts.filter(function (e) { return e !== q[0] && inside(e[0], h); });
+        nested = nested.filter(function (e) { return !nested.some(function (o) { return o !== e && inside(e[0], o); }); });
+        cap(T, h, nested, z, true);
+      });
+    });
+  }
+  // stacked colour layers: levels[k] = {polys, z}; every level lies strictly inside the one below.
+  // Level k rises from the top of level k-1 (the plate top for k = 0) to z.
+  function buildTerraces(base, levels, info) {
+    var T = new Tri(), P = base.pos, I = base.idx, z0 = base.ztop;
+    for (var i = 0; i < I.length; i += 3) {
+      var a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3;
+      T.push([P[a], P[a + 1], P[a + 2]], [P[b], P[b + 1], P[b + 2]], [P[c], P[c + 1], P[c + 2]]);
+    }
+    if (info) info.nBase = T.a.length / 9;
+    var L = levels.map(function (l) { return { polys: orient(l.polys), z: l.z }; }).filter(function (l) { return l.polys.length; });
+    topFace(T, base.loop, L.length ? L[0].polys : [], z0);
+    for (var k = 0; k < L.length; k++) {
+      var zb = k ? L[k - 1].z : z0, zt = L[k].z, next = k + 1 < L.length ? L[k + 1].polys : [];
+      L[k].polys.forEach(function (p) {
+        p.forEach(function (r) { walls(T, r, zb, zt, true); });
+        var kids = next.filter(function (c) { return inside(c[0][0], p[0]) && !p.slice(1).some(function (h) { return inside(c[0][0], h); }); });
+        topRegion(T, p, kids, zt);
+      });
+    }
+    return new Float32Array(T.a);
+  }
+  // a closed solid from z0 to z1 (one colour part for multi-material printing)
+  function buildSolid(polys, z0, z1) {
+    var T = new Tri();
+    orient(polys).forEach(function (p) {
+      p.forEach(function (r) { walls(T, r, z0, z1, true); });
+      cap(T, p[0], p.slice(1), z1, true);
+      cap(T, p[0], p.slice(1), z0, false);
+    });
+    return new Float32Array(T.a);
+  }
+
   // the raised text alone (for two-colour printing): closed solid from ztop to ztop+h
   function buildText(base, polys, h) {
     var T = new Tri(), z = base.ztop;
@@ -143,6 +190,21 @@ var NP = (function () {
       cap(T, p[0], p.slice(1), z, false);
     });
     return new Float32Array(T.a);
+  }
+
+  // number of edges not shared by exactly two triangles (0 = closed, printable mesh)
+  function openEdges(tris) {
+    var m = new Map(), bad = 0;
+    function k(i) { return tris[i].toFixed(4) + ',' + tris[i + 1].toFixed(4) + ',' + tris[i + 2].toFixed(4); }
+    for (var t = 0; t < tris.length; t += 9) {
+      var v = [k(t), k(t + 3), k(t + 6)];
+      for (var e = 0; e < 3; e++) {
+        var a = v[e], b = v[(e + 1) % 3], key = a < b ? a + '|' + b : b + '|' + a;
+        m.set(key, (m.get(key) || 0) + 1);
+      }
+    }
+    m.forEach(function (c) { if (c !== 2) bad++; });
+    return bad;
   }
 
   // binary STL
@@ -198,6 +260,6 @@ var NP = (function () {
     return out;
   }
 
-  return { decodeBase: decodeBase, buildPlate: buildPlate, buildText: buildText, stl: stl, zip: zip, area: area, orient: orient };
+  return { decodeBase: decodeBase, buildPlate: buildPlate, buildText: buildText, buildTerraces: buildTerraces, buildSolid: buildSolid, openEdges: openEdges, stl: stl, zip: zip, area: area, orient: orient, inside: inside };
 })();
 if (typeof module !== 'undefined') module.exports = NP;

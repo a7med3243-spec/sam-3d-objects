@@ -1,0 +1,4 @@
+Emoji and flag graphics: Twemoji by Twitter/X and contributors (https://github.com/jdecked/twemoji),
+licensed CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Simplified to flat printable
+outlines by app/src/build_emoji.py. Arabic names: Unicode CLDR annotations (Unicode License).
+English names and groups: emojibase-data (MIT).

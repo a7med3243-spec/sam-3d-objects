@@ -97,6 +97,18 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .icongrid button { aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; padding: 7px; display: grid; place-items: center; color: var(--ink); font: inherit; font-size: 12px; }
 .icongrid button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
 .icongrid canvas { width: 100%; height: 100%; }
+input[type="search"] { font: inherit; font-size: 16px; width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+.scrollx { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.scrollx button { flex: none; }
+.emogrid { max-height: 300px; overflow-y: auto; padding: 2px; }
+.colorbox { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.colrows { display: grid; gap: 6px; }
+.colrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.colrow .lab2 { font-size: 13px; color: var(--muted); margin-inline-end: 4px; }
+.colrow input[type="color"] { width: 34px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.facts .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-inline-end: 4px; vertical-align: -1px; box-shadow: 0 0 0 1px var(--line); }
+.note.small { font-size: 12px; }
+.note a { color: inherit; }
 .switch { justify-content: flex-start; gap: 10px; color: var(--ink); cursor: pointer; }
 .switch input { width: 18px; height: 18px; accent-color: var(--accent); }
 .filebtn { display: inline-flex; gap: 8px; align-items: center; border: 1px dashed var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; color: var(--ink); }
@@ -165,14 +177,30 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
       </section>
 
       <section class="group" aria-labelledby="g3">
-        <h2 id="g3">الرموز</h2>
+        <h2 id="g3">الرموز والأعلام والإيموجي</h2>
         <div class="seg" role="group" aria-label="مكان الرمز" id="iconSide">
-          <button type="button" data-side="L" aria-pressed="true">رمز يسار الكتابة</button>
-          <button type="button" data-side="R" aria-pressed="false">رمز يمين الكتابة</button>
+          <button type="button" data-side="L" aria-pressed="true">يسار الكتابة</button>
+          <button type="button" data-side="R" aria-pressed="false">يمين الكتابة</button>
         </div>
-        <div class="icongrid" id="icongrid"></div>
+        <input type="search" id="emoSearch" dir="auto" autocomplete="off" placeholder="ابحث: تركيا، جمل، قلب، قهوة… أو الصق إيموجي" aria-label="ابحث عن علم أو إيموجي">
+        <div class="tabs scrollx" role="tablist" id="emoTabs" aria-label="أقسام الرموز"></div>
+        <div class="icongrid emogrid" id="icongrid"></div>
+        <p class="note" id="emoStatus" role="status"></p>
         <label for="iconScale">حجم الرمز <output id="iconScaleOut"></output></label>
         <input type="range" id="iconScale" min="0.6" max="1.6" step="0.05">
+        <div id="colorBox" class="colorbox" hidden>
+          <div class="lab">ألوان العلم أو الإيموجي</div>
+          <div class="seg" role="group" aria-label="طريقة طباعة الألوان" id="cmodeSeg">
+            <button type="button" data-cmode="ams" aria-pressed="true">ألوانه (AMS)</button>
+            <button type="button" data-cmode="layers" aria-pressed="false">طبقات ألوان (بدون AMS)</button>
+            <button type="button" data-cmode="mono" aria-pressed="false">لون واحد</button>
+          </div>
+          <p class="note" id="cmodeNote"></p>
+          <label for="maxColors">عدد الألوان <output id="maxColorsOut"></output></label>
+          <input type="range" id="maxColors" min="1" max="6" step="1">
+          <div id="emoColors" class="colrows"></div>
+        </div>
+        <p class="note small">رسومات الإيموجي والأعلام من <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji</a>، رخصة <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY 4.0</a>. شكلها يختلف شوي عن إيموجي الآيفون.</p>
       </section>
 
       <section class="group" aria-labelledby="g4">
@@ -311,16 +339,73 @@ function iconCanvas(name, px) {
 }
 
 // ---------------------------------------------------------------- state
-var DEFAULTS = { line1: 'TURKEY', line2: '', font: 'Montserrat', iconL: '', iconR: '', iconScale: 1, auto: true, size: 5, thick: 0.05,
-  spacing: 0.02, l2: 0.6, mode: 'raised', height: 0.6, grip: 'normal', two: true, plateColor: '#22304f', textColor: '#f4f1ea', tab: 'en' };
+var DEFAULTS = { line1: 'TURKEY', line2: '', font: 'Montserrat', iconL: 'e:🇹🇷', iconR: '', iconScale: 1, auto: true, size: 5, thick: 0.05,
+  spacing: 0.02, l2: 0.6, mode: 'raised', height: 0.6, grip: 'normal', two: true, plateColor: '#22304f', textColor: '#f4f1ea', tab: 'en',
+  emoTab: 'flags', cmode: 'ams', maxColors: 4, colorMap: {}, emo: {}, layerStep: 0.4 };
 var state = Object.assign({}, DEFAULTS);
 try { var saved = JSON.parse(localStorage.getItem('nameplate-maker') || 'null'); if (saved) Object.keys(DEFAULTS).forEach(function (k) { if (saved[k] !== undefined) state[k] = saved[k]; }); } catch (e) {}
 if (state.font === USER_FONT.f) state.font = DEFAULTS.font;
-function persist() { try { localStorage.setItem('nameplate-maker', JSON.stringify(state)); } catch (e) {} }
+function persist() {
+  var keep = {};                                        // keep only the emoji records the slots use
+  [state.iconL, state.iconR].forEach(function (v) { if (v && v.indexOf('e:') === 0 && state.emo[v.slice(2)]) keep[v.slice(2)] = state.emo[v.slice(2)]; });
+  state.emo = keep;
+  try { localStorage.setItem('nameplate-maker', JSON.stringify(state)); } catch (e) {}
+}
 
 function $(id) { return document.getElementById(id); }
 function isAr(s) { return /[֐-ࣿﭐ-﻿]/.test(s); }
 function fontObj() { if (state.font === USER_FONT.f) return USER_FONT; return FONTS.find(function (f) { return f.f === state.font; }) || FONTS[22]; }
+function slotEmoji(v) { return v && v.indexOf('e:') === 0 ? state.emo[v.slice(2)] || null : null; }
+function hasEmblem() { return !!(slotEmoji(state.iconL) || slotEmoji(state.iconR)); }
+function colorMode() { return hasEmblem() && state.mode === 'raised' ? state.cmode : 'mono'; }
+
+// ---------------------------------------------------------------- emoji + flags (Twemoji, CC-BY 4.0), loaded per group
+var EMO_GROUPS = [['icons', 'رموز بسيطة'], ['flags', 'أعلام'], ['smileys', 'وجوه'], ['people', 'ناس'], ['animals', 'حيوانات وطبيعة'],
+  ['food', 'أكل'], ['travel', 'سفر وأماكن'], ['activities', 'أنشطة'], ['objects', 'أشياء'], ['symbols', 'رموز']];
+var emoData = {}, emoLoading = {}, emoByU = {};
+function loadGroup(g) {
+  if (!emoLoading[g]) emoLoading[g] = fetch('emoji_' + g + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (list) { emoData[g] = list; list.forEach(function (e) { emoByU[e.u] = e; }); return list; })
+    .catch(function (e) { delete emoLoading[g]; throw e; });
+  return emoLoading[g];
+}
+function loadAll() { return Promise.all(EMO_GROUPS.slice(1).map(function (g) { return loadGroup(g[0]); })); }
+function hexToRgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+function toLab(rgb) {
+  var c = rgb.map(function (v) { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; });
+  var x = (0.4124 * c[0] + 0.3576 * c[1] + 0.1805 * c[2]) / 0.95047, y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], z = (0.0193 * c[0] + 0.1192 * c[1] + 0.9505 * c[2]) / 1.08883;
+  function f(t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; }
+  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
+// merge an emoji's colours down to state.maxColors (closest shades first); each group keeps its biggest colour
+function emoGroups(rec) {
+  var g = rec.c.map(function (h, i) { return { hex: h, lab: toLab(hexToRgb(h)), area: rec.a[i], idx: [i] }; });
+  var n = Math.max(1, state.maxColors | 0);
+  while (g.length > n) {
+    var bi = 0, bj = 1, bd = 1e9;
+    for (var i = 0; i < g.length; i++) for (var j = i + 1; j < g.length; j++) {
+      var d = Math.hypot(g[i].lab[0] - g[j].lab[0], g[i].lab[1] - g[j].lab[1], g[i].lab[2] - g[j].lab[2]);
+      if (d < bd) { bd = d; bi = i; bj = j; }
+    }
+    var A = g[bi], B = g[bj], big = A.area >= B.area ? A : B;
+    g.splice(bj, 1); g[bi] = { hex: big.hex, lab: big.lab, area: A.area + B.area, idx: A.idx.concat(B.idx) };
+  }
+  g.forEach(function (x) { x.out = (state.colorMap[x.hex] || ('#' + x.hex)).toLowerCase(); });
+  return g;
+}
+function emoPath(rec, ci, x, y, w, h) {
+  var sx = w / rec.w, sy = h / rec.h, path = new Path2D();
+  rec.p[ci].forEach(function (poly) { poly.forEach(function (r) {
+    path.moveTo(x + r[0] * sx, y + r[1] * sy);
+    for (var j = 2; j < r.length; j += 2) path.lineTo(x + r[j] * sx, y + r[j + 1] * sy);
+    path.closePath(); }); });
+  return path;
+}
+function drawEmojiThumb(cv, rec) {
+  var c = cv.getContext('2d'), s = Math.min(cv.width / rec.w, cv.height / rec.h) * 0.92, w = rec.w * s, h = rec.h * s;
+  c.clearRect(0, 0, cv.width, cv.height);
+  rec.c.forEach(function (hex, ci) { c.fillStyle = '#' + hex; c.fill(emoPath(rec, ci, (cv.width - w) / 2, (cv.height - h) / 2, w, h), 'evenodd'); });
+}
 
 // ---------------------------------------------------------------- Google Fonts, loaded on demand
 var linkDone = {};
@@ -340,9 +425,13 @@ function ensureFont(f, text) {
   });
 }
 
-// ---------------------------------------------------------------- text + icons -> mask -> distance field -> outlines
-var mask = document.createElement('canvas'); mask.width = CW; mask.height = CH;
+// ---------------------------------------------------------------- text + icons + emoji -> masks -> distance fields -> outlines
+var N = CW * CH;
+function makeCanvas() { var c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; }
+var mask = makeCanvas();
 var mctx = mask.getContext('2d', { willReadFrequently: true });
+var scratch = makeCanvas(), sctx = scratch.getContext('2d');
+var colorPool = [];
 function setFont(ctx, f, px, text) {
   ctx.font = f.w + ' ' + px + 'px "' + f.f + '", "IBM Plex Sans Arabic", sans-serif';
   ctx.direction = isAr(text) ? 'rtl' : 'ltr'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
@@ -366,10 +455,16 @@ function layout(f) {
   var t2 = measureText(mctx, f, state.line2, REF * state.l2);
   var h1 = t1 ? t1.h : 72;
   var isz = h1 * state.iconScale, gap = 0.22 * h1;
-  var row1 = [];
-  if (state.iconL) row1.push({ icon: state.iconL, w: isz, h: isz });
+  function slotItem(v) {
+    if (!v) return null;
+    var rec = slotEmoji(v);
+    if (rec) return { emoji: rec, w: isz * rec.w / rec.h, h: isz };
+    return ICONS[v] ? { icon: v, w: isz, h: isz } : null;
+  }
+  var row1 = [], li = slotItem(state.iconL), ri = slotItem(state.iconR);
+  if (li) row1.push(li);
   if (t1) row1.push(Object.assign({ isText: true }, t1));
-  if (state.iconR) row1.push({ icon: state.iconR, w: isz, h: isz });
+  if (ri) row1.push(ri);
   if (!row1.length && !t2) return null;
   var W1 = row1.reduce(function (s, it) { return s + it.w; }, 0) + Math.max(0, row1.length - 1) * gap;
   var H1 = row1.reduce(function (s, it) { return Math.max(s, it.h); }, 0);
@@ -383,7 +478,17 @@ function layout(f) {
   } else k = state.size / h1;
   return { row1: row1, t2: t2, W1: W1, H1: H1, W: W, H: H, lineGap: lineGap, gap: gap, k: k };
 }
-function drawMask(f, L) {
+function drawEmblem(rec, x, y, w, h, colorCtx) {
+  emoGroups(rec).forEach(function (g) {
+    var target = colorCtx ? colorCtx(g.out) : mctx;
+    g.idx.forEach(function (ci) {
+      sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, CW, CH); sctx.fillStyle = '#fff';
+      sctx.fill(emoPath(rec, ci, x, y, w, h), 'evenodd');
+      target.drawImage(scratch, 0, 0);
+    });
+  });
+}
+function drawMask(f, L, colorCtx) {
   var s = L.k * R;                                    // canvas px per reference px
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, CW, CH); mctx.fillStyle = '#fff';
   var top = CH / 2 - L.H * s / 2, x = CW / 2 - L.W1 * s / 2, cy1 = top + L.H1 * s / 2;
@@ -391,6 +496,8 @@ function drawMask(f, L) {
     if (it.isText) {
       setFont(mctx, f, it.px * s, it.text);
       mctx.fillText(it.text, x + it.L * s, cy1 - (it.h * s) / 2 + it.A * s);
+    } else if (it.emoji) {
+      drawEmblem(it.emoji, x, cy1 - (it.h * s) / 2, it.w * s, it.h * s, colorCtx);
     } else {
       var px = it.w * s, ic = iconCanvas(it.icon, Math.round(px * 2));
       mctx.drawImage(ic, x, cy1 - px / 2, px, px);
@@ -439,36 +546,137 @@ function simplifyRing(r, eps) {
   var a = simplifyOpen(r.slice(0, far + 1), eps), b = simplifyOpen(r.slice(far).concat([r[0]]), eps);
   return a.slice(0, -1).concat(b.slice(0, -1));
 }
-function outlines() {
-  var f = fontObj(), L = layout(f);
-  if (!L || L.k <= 0) return { polys: [], L: null, lost: 0, clipped: 0 };
-  drawMask(f, L);
-  var img = mctx.getImageData(0, 0, CW, CH).data, N = CW * CH, a = new Float32Array(N), inside = new Uint8Array(N), outside = new Uint8Array(N), i;
-  for (i = 0; i < N; i++) { a[i] = img[i * 4 + 3] / 255; inside[i] = a[i] >= 0.5 ? 1 : 0; outside[i] = 1 - inside[i]; }
-  var dToOut = edt(outside, CW, CH), dToIn = edt(inside, CW, CH);
-  var tR = state.thick * R, F = new Float64Array(N), Fraw = new Float64Array(N);
+var GSAFE = null;
+function safeField() {
+  if (!GSAFE) { GSAFE = new Float64Array(N); for (var i = 0; i < N; i++) { var x = i % CW, y = (i / CW) | 0; GSAFE[i] = -pillSdf((x - CW / 2) / R, (CH / 2 - y) / R, SAFE) * R; } }
+  return GSAFE;
+}
+// signed distance field of a mask (px, positive inside), grown by tR and clipped to the plate's safe zone
+function fieldOf(ctx, tR) {
+  var img = ctx.getImageData(0, 0, CW, CH).data, a = new Float32Array(N), inside = new Uint8Array(N), outside = new Uint8Array(N), any = false, i;
+  for (i = 0; i < N; i++) { a[i] = img[i * 4 + 3] / 255; inside[i] = a[i] >= 0.5 ? 1 : 0; outside[i] = 1 - inside[i]; if (inside[i]) any = true; }
+  if (!any) return null;
+  var dToOut = edt(outside, CW, CH), dToIn = edt(inside, CW, CH), G = safeField(), F = new Float64Array(N), raw = new Float64Array(N);
   for (i = 0; i < N; i++) {
     var fv = inside[i] ? dToOut[i] - 0.5 : -(dToIn[i] - 0.5);
     if (Math.abs(fv) < 1.5 && a[i] > 0.02 && a[i] < 0.98) fv = a[i] - 0.5;
-    var x = i % CW, y = (i / CW) | 0, xm = (x - CW / 2) / R, ym = (CH / 2 - y) / R;
-    var g = -pillSdf(xm, ym, SAFE) * R;
-    Fraw[i] = fv + tR; F[i] = Math.min(Fraw[i], g);
+    raw[i] = fv + tR; F[i] = Math.min(raw[i], G[i]);
   }
-  // how much was cut off by the plate edge, and how much is thinner than one 0.4 mm nozzle line
-  var nRaw = 0, nIn = 0, ero = new Uint8Array(N), rr2 = 0.21 * R;
-  for (i = 0; i < N; i++) { if (Fraw[i] >= 0) nRaw++; if (F[i] >= 0) nIn++; ero[i] = F[i] >= rr2 ? 1 : 0; }
-  var dE = edt(ero, CW, CH), lostN = 0;
-  for (i = 0; i < N; i++) if (F[i] >= 0 && dE[i] > rr2 + 0.7) lostN++;
-  var contours = d3.contours().size([CW, CH]).thresholds([0])(F);
-  var polys = [];
+  return { F: F, raw: raw };
+}
+function count(F) { var n = 0; for (var i = 0; i < N; i++) if (F[i] >= 0) n++; return n; }
+function maxField(A, B) { var o = new Float64Array(N); for (var i = 0; i < N; i++) o[i] = A[i] > B[i] ? A[i] : B[i]; return o; }
+// share of the shape thinner than one 0.4 mm nozzle line
+function lostOf(F) {
+  var ero = new Uint8Array(N), rr2 = 0.21 * R, nIn = 0, lost = 0, i;
+  for (i = 0; i < N; i++) { ero[i] = F[i] >= rr2 ? 1 : 0; if (F[i] >= 0) nIn++; }
+  var dE = edt(ero, CW, CH);
+  for (i = 0; i < N; i++) if (F[i] >= 0 && dE[i] > rr2 + 0.7) lost++;
+  return nIn ? lost / nIn : 0;
+}
+function ringGap(a, b) {                               // smallest distance between two rings (mm)
+  var m = 1e9;
+  for (var i = 0; i < a.length; i++) for (var j = 0; j < b.length; j++) m = Math.min(m, segD2(a[i], b[j], b[(j + 1) % b.length]));
+  return Math.sqrt(m);
+}
+function contourOf(F, keepHole) {
+  var contours = d3.contours().size([CW, CH]).thresholds([0])(F), polys = [];
   (contours[0] ? contours[0].coordinates : []).forEach(function (pg) {
     var rings = pg.map(function (ring) {
       var r = ring.slice(0, -1).map(function (p) { return [(p[0] - CW / 2) / R, (CH / 2 - p[1]) / R]; });
       return simplifyRing(r, 0.008);
     }).filter(function (r) { return r.length >= 3 && Math.abs(NP.area(r)) > 0.01; });
-    if (rings.length && Math.abs(NP.area(rings[0])) > 0.03) polys.push(rings);
+    if (!rings.length || Math.abs(NP.area(rings[0])) <= 0.03) return;
+    // holes too small to print (or almost touching the outline) are filled in
+    var ext = rings[0];
+    rings = [ext].concat(rings.slice(1).filter(function (h) { return (keepHole && keepHole(h)) || (Math.abs(NP.area(h)) >= 0.12 && ringGap(h, ext) >= 0.04); }));
+    polys.push(rings);
   });
-  return { polys: polys, L: L, lost: nIn ? lostN / nIn : 0, clipped: nRaw ? 1 - nIn / nRaw : 0 };
+  return polys;
+}
+function grow(F, d) { var o = new Float64Array(N); for (var i = 0; i < N; i++) o[i] = F[i] + d; return o; }
+// outlines whose mesh is closed; if a rare outline breaks the triangulation, grow it a hair and retry
+function closedPolys(F, test) {
+  var polys = contourOf(F);
+  for (var d = 0.6; d <= 2.4 && polys.length && !test(polys); d += 0.6) polys = contourOf(grow(F, d));
+  return polys;
+}
+function plateOk(polys) { return NP.openEdges(NP.buildPlate(BASES.normal, polys, 'raised', 0.6)) === 0; }
+function solidOk(polys) { return NP.openEdges(NP.buildSolid(polys, 0, 0.6)) === 0; }
+function outlines() {
+  var f = fontObj(), L = layout(f), cm = colorMode();
+  var empty = { L: null, text: null, parts: [], union: [], lost: 0, clipped: 0, cm: cm };
+  if (!L || L.k <= 0) return empty;
+  var colorMasks = {};
+  function colorCtx(hex) {
+    if (!colorMasks[hex]) {
+      var cv = colorPool.pop() || makeCanvas(), c = cv.getContext('2d', { willReadFrequently: true });
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, CW, CH); colorMasks[hex] = { cv: cv, ctx: c };
+    }
+    return colorMasks[hex].ctx;
+  }
+  drawMask(f, L, cm === 'mono' ? null : colorCtx);
+  var t = fieldOf(mctx, state.thick * R), parts = [];
+  Object.keys(colorMasks).forEach(function (hex) {
+    var fo = fieldOf(colorMasks[hex].ctx, 0); colorPool.push(colorMasks[hex].cv);
+    if (fo) { var polys = closedPolys(fo.F, solidOk); if (polys.length) parts.push({ hex: hex, F: fo.F, raw: fo.raw, polys: polys, area: count(fo.F) }); }
+  });
+  var text = t ? { F: t.F, raw: t.raw, polys: closedPolys(t.F, plateOk), area: count(t.F) } : null;
+  if (text && !text.polys.length) text = null;
+  var all = (text ? [text] : []).concat(parts);
+  if (!all.length) return empty;
+  var U = all[0].F, Uraw = all[0].raw;
+  for (var k = 1; k < all.length; k++) { U = maxField(U, all[k].F); Uraw = maxField(Uraw, all[k].raw); }
+  var nRaw = count(Uraw), nIn = count(U);
+  return { L: L, text: text, parts: parts, union: parts.length ? closedPolys(U, plateOk) : text.polys, U: U,
+           lost: text ? lostOf(text.F) : 0,
+           lostEmblem: parts.length ? parts.reduce(function (s, x) { return s + lostOf(x.F) * x.area; }, 0) / parts.reduce(function (s, x) { return s + x.area; }, 0) : 0,
+           clipped: nRaw ? 1 - nIn / nRaw : 0, cm: cm };
+}
+// colour layers for printers without AMS: biggest colour lowest; every layer sits inside the one below
+function layerLevels(res) {
+  // shapes of one layer that touch at a single point break the triangulation: shrinking a hair
+  // separates them (and never breaks the stacking); growing merges them. Try both, smallest first.
+  var tries = [0, -0.5, 0.6, -1.0, 1.2, -1.5, 1.8], lv;
+  for (var i = 0; i < tries.length; i++) {
+    lv = layerLevelsGrow(res, tries[i]);
+    if (!lv.length || NP.openEdges(NP.buildTerraces(BASES.normal, lv.map(function (l) { return { polys: l.polys, z: l.z }; }))) === 0) return lv;
+  }
+  return lv;
+}
+// morphological opening of a distance field: removes parts thinner than 2r and point contacts
+function openField(F, r) {
+  var E = new Uint8Array(N), i;
+  for (i = 0; i < N; i++) E[i] = F[i] >= r ? 1 : 0;
+  var d = edt(E, CW, CH), O = new Float64Array(N);
+  for (i = 0; i < N; i++) O[i] = Math.min(F[i], r - d[i]);
+  return O;
+}
+function layerLevelsGrow(res, gr) {
+  var groups = [];
+  if (res.text) groups.push({ hex: state.textColor.toLowerCase(), F: res.text.F, area: res.text.area });
+  res.parts.forEach(function (p) {
+    var lab = toLab(hexToRgb(p.hex));             // same-looking colours share one filament layer
+    var g = groups.find(function (x) { var l2 = toLab(hexToRgb(x.hex)); return Math.hypot(lab[0] - l2[0], lab[1] - l2[1], lab[2] - l2[2]) < 8; });
+    if (g) { g.F = maxField(g.F, p.F); g.area += p.area; } else groups.push({ hex: p.hex, F: p.F, area: p.area });
+  });
+  groups.sort(function (a, b) { return b.area - a.area; });
+  var levels = [], prev = null, margin = 0.06 * R, lowerHoles = [];
+  // an upper layer must keep every hole that sits over a hole of a lower layer (or it would hang in the air)
+  function keep(h) { return lowerHoles.some(function (lh) { return NP.inside(lh[0], h); }); }
+  for (var k = 0; k < groups.length; k++) {
+    var S = groups[k].F;
+    for (var j = k + 1; j < groups.length; j++) S = maxField(S, groups[j].F);
+    if (gr) S = grow(S, k ? gr : Math.max(gr, 0));     // the bottom layer only grows (it holds everything above)
+    if (prev) { var S2 = new Float64Array(N); for (var i = 0; i < N; i++) S2[i] = Math.min(S[i], prev[i] - margin); S = S2; }
+    S = openField(S, 0.06 * R);                     // drop slivers thinner than 0.12 mm (cannot print, break the mesh)
+    var polys = contourOf(S, keep);
+    if (!polys.length) break;
+    polys.forEach(function (p) { lowerHoles = lowerHoles.concat(p.slice(1)); });
+    levels.push({ polys: polys, z: +(ZTOP + state.height + k * state.layerStep).toFixed(2), hex: groups[k].hex });
+    prev = S;
+  }
+  return levels;
 }
 
 // ---------------------------------------------------------------- 3D preview
@@ -522,20 +730,48 @@ function resize() {
 var raf = 0;
 function render() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; controls.update(); renderer.render(scene, camera); }); }
 new ResizeObserver(resize).observe(viewer);
-function updatePlateMesh(polys) {
-  var info = {}, mode = polys.length ? state.mode : 'none';
-  var tris = NP.buildPlate(BASES[state.grip], polys, mode, state.height, info);
-  var n = tris.length / 3, col = new Float32Array(n * 3), cb = new THREE.Color(state.plateColor), ct = new THREE.Color(state.textColor);
-  var textFrom = (info.nBase + info.nTop) * 3;
-  for (var i = 0; i < n; i++) { var c = i >= textFrom ? ct : cb; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-  var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(tris, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+function updatePreview(res) {
+  var base = BASES[state.grip], cb = new THREE.Color(state.plateColor), ct = new THREE.Color(state.textColor), h = state.height, chunks = [];
+  if (!res.L) chunks.push({ tris: NP.buildPlate(base, [], 'none', 0), color: cb });
+  else if (res.cm === 'ams') {
+    chunks.push({ tris: NP.buildPlate(base, [], 'none', 0), color: cb });
+    if (res.text) chunks.push({ tris: NP.buildSolid(res.text.polys, ZTOP, ZTOP + h), color: ct });
+    res.parts.forEach(function (p) { chunks.push({ tris: NP.buildSolid(p.polys, ZTOP, ZTOP + h), color: new THREE.Color(p.hex) }); });
+  } else if (res.cm === 'layers') {
+    var lv = res.levels || [];
+    chunks.push({ tris: NP.buildTerraces(base, lv.map(function (l) { return { polys: l.polys, z: l.z }; })),
+                  byZ: lv.map(function (l) { return { z: l.z, c: new THREE.Color(l.hex) }; }) });
+  } else {
+    var info = {};
+    chunks.push({ tris: NP.buildPlate(base, res.text ? res.text.polys : [], res.text ? state.mode : 'none', h, info), split: info });
+  }
+  var total = chunks.reduce(function (s, c) { return s + c.tris.length; }, 0), pos = new Float32Array(total), col = new Float32Array(total), o = 0;
+  chunks.forEach(function (c) {
+    pos.set(c.tris, o);
+    var n = c.tris.length / 9;
+    for (var t = 0; t < n; t++) {
+      var C = c.color;
+      if (!C && c.byZ) {
+        var zc = (c.tris[t * 9 + 2] + c.tris[t * 9 + 5] + c.tris[t * 9 + 8]) / 3; C = cb;
+        if (zc > ZTOP + 1e-3) for (var k = 0; k < c.byZ.length; k++) if (zc <= c.byZ[k].z + 1e-3) { C = c.byZ[k].c; break; }
+      } else if (!C) C = t >= c.split.nBase + c.split.nTop ? ct : cb;
+      for (var v = 0; v < 3; v++) { col[o + t * 9 + v * 3] = C.r; col[o + t * 9 + v * 3 + 1] = C.g; col[o + t * 9 + v * 3 + 2] = C.b; }
+    }
+    o += c.tris.length;
+  });
+  var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
   plateMesh.geometry.dispose(); plateMesh.geometry = g; render();
 }
 
 // ---------------------------------------------------------------- UI
-var current = { polys: [] }, token = 0, timer = 0;
+var current = { L: null, text: null, parts: [], union: [], cm: 'mono' }, token = 0, timer = 0;
 function fmt(v, d) { return Number(v).toFixed(d == null ? 1 : d); }
+var CMODE_NOTE = {
+  ams: 'كل لون بملف STL مستقل. افتح كل الملفات مع بعض في Bambu Studio أو Orca واختر <b>نعم</b> لما يسألك تحميلها كقطعة وحدة بأجزاء، وحط لكل جزء لونه.',
+  layers: 'لطابعة بدون AMS: كل لون بارتفاع مختلف، وتغيّر الفلمنت عند الارتفاعات اللي تحت. الألوان المتجاورة تطلع بدرجات ارتفاع خفيفة.',
+  mono: 'الرمز يطلع بلون الكتابة. تقدر تلوّنه بقلم أو صبغ بعد الطباعة.'
+};
 function refreshOutputs() {
   $('sizeOut').textContent = state.auto ? 'تلقائي' : fmt(state.size) + ' ملم';
   $('thickOut').textContent = (state.thick > 0 ? '+' : '') + fmt(state.thick, 2) + ' ملم';
@@ -543,22 +779,30 @@ function refreshOutputs() {
   $('l2Out').textContent = fmt(state.l2 * 100, 0) + '٪';
   $('iconScaleOut').textContent = fmt(state.iconScale * 100, 0) + '٪';
   $('heightOut').textContent = fmt(state.height) + ' ملم';
+  $('maxColorsOut').textContent = String(state.maxColors);
   $('heightLbl').textContent = state.mode === 'raised' ? 'ارتفاع البروز' : 'عمق الحفر';
   $('size').disabled = state.auto;
-  $('two').disabled = state.mode !== 'raised';
-  var p = state.mode === 'raised'
-    ? 'اطبعها مثل ما هي في الملف، الكتابة لفوق. طبقة 0.2 ملم، بدون دعامات. <b>للون ثاني:</b> غيّر الفلمنت عند <b>' + fmt(ZTOP) + ' ملم</b>. ولو عندك AMS استخدم الملفين _base و _text كأجزاء لنفس القطعة.'
-    : 'اطبعها مثل ما هي في الملف، الوجه لفوق. طبقة 0.2 ملم، بدون دعامات. تقدر تعبي الحفر بلون أو صبغ بعد الطباعة.';
+  var cm = colorMode();
+  $('two').disabled = state.mode !== 'raised' || cm !== 'mono';
+  $('colorBox').hidden = !hasEmblem();
+  $('cmodeNote').innerHTML = state.mode !== 'raised' ? 'الألوان تشتغل مع <b>الكتابة البارزة</b>. مع الحفر يطلع الرمز محفور بلون اللوحة.' : CMODE_NOTE[state.cmode];
+  document.querySelectorAll('#cmodeSeg button').forEach(function (b) { b.disabled = state.mode !== 'raised'; });
+  var p;
+  if (state.mode !== 'raised') p = 'اطبعها مثل ما هي في الملف، الوجه لفوق. طبقة 0.2 ملم، بدون دعامات. تقدر تعبي الحفر بلون أو صبغ بعد الطباعة.';
+  else if (cm === 'ams') p = 'اطبعها مثل ما هي في الملف، الكتابة لفوق. طبقة 0.2 ملم، بدون دعامات. <b>بالألوان:</b> افتح ملفات _base و _text و _color كأجزاء لقطعة وحدة، وكل جزء بفلمنته.';
+  else if (cm === 'layers') p = 'اطبعها مثل ما هي في الملف، طبقة 0.2 ملم، بدون دعامات. <b>غيّر الفلمنت</b> عند الارتفاعات المكتوبة فوق المعاينة.';
+  else p = 'اطبعها مثل ما هي في الملف، الكتابة لفوق. طبقة 0.2 ملم، بدون دعامات. <b>للون ثاني:</b> غيّر الفلمنت عند <b>' + fmt(ZTOP) + ' ملم</b>. ولو عندك AMS استخدم الملفين _base و _text كأجزاء لنفس القطعة.';
   $('printNote').innerHTML = p;
 }
 function schedule() { clearTimeout(timer); timer = setTimeout(regen, 90); persist(); refreshOutputs(); }
 function regen() {
   var my = ++token, f = fontObj();
-  ensureFont(f, state.line1 + state.line2).then(function () {
+  ensureSlots().then(function () { return ensureFont(f, state.line1 + state.line2); }).then(function () {
     if (my !== token) return;
     var res;
-    try { res = outlines(); } catch (e) { console.error(e); res = { polys: [], L: null, lost: 0, clipped: 0 }; }
-    current = res; updatePlateMesh(res.polys); updateFacts(res);
+    try { res = outlines(); if (res.cm === 'layers' && res.L) res.levels = layerLevels(res); }
+    catch (e) { console.error(e); res = { L: null, text: null, parts: [], union: [], lost: 0, clipped: 0, cm: 'mono' }; }
+    current = res; updatePreview(res); updateFacts(res); buildColorChips(); refreshOutputs();
   });
 }
 function bbox(polys) {
@@ -567,17 +811,29 @@ function bbox(polys) {
   return polys.length ? [x1 - x0, y1 - y0] : [0, 0];
 }
 function updateFacts(res) {
-  var bb = bbox(res.polys), facts = $('facts');
+  var facts = $('facts'), all = res.union && res.union.length ? res.union : (res.text ? res.text.polys : []), bb = bbox(all);
   facts.textContent = '';
-  function chip(lbl, val) { var s = document.createElement('span'); s.append(lbl + ' '); var b = document.createElement('b'); b.textContent = val; s.append(b); facts.append(s); }
+  function chip(lbl, val, sw) {
+    var s = document.createElement('span'); s.append(lbl + ' ');
+    if (sw) { var d = document.createElement('i'); d.className = 'dot'; d.style.background = sw; s.append(d); }
+    var b = document.createElement('b'); b.textContent = val; s.append(b); facts.append(s);
+  }
   chip('مقاس الكتابة', fmt(bb[0]) + ' × ' + fmt(bb[1]) + ' ملم');
   chip(state.mode === 'raised' ? 'البروز' : 'الحفر', fmt(state.height) + ' ملم');
-  if (state.mode === 'raised') chip('تغيير اللون عند', fmt(ZTOP) + ' ملم');
-  chip('اللوحة', '29.6 × 8 ملم');
+  if (res.cm === 'layers' && res.levels) {
+    chip('من 0 إلى ' + fmt(ZTOP) + ':', 'لون البرواز', state.plateColor);
+    var zb = ZTOP;
+    res.levels.forEach(function (l, i) { chip('غيّر عند ' + fmt(zb) + ' ملم:', 'لون ' + (i + 1), l.hex); zb = l.z; });
+  } else if (res.cm === 'ams') {
+    chip('أجزاء الألوان', String(res.parts.length + (res.text ? 1 : 0) + 1));
+  } else if (state.mode === 'raised') chip('تغيير اللون عند', fmt(ZTOP) + ' ملم');
   var msgs = [];
-  if (!res.polys.length) msgs.push('اكتب كلمة أو اختر رمز عشان تطلع على اللوحة.');
+  if (!res.L) msgs.push('اكتب كلمة أو اختر رمز أو علم عشان يطلع على اللوحة.');
   if (res.clipped > 0.004) msgs.push('جزء من الكتابة طالع برا حدود اللوحة وانقص. صغّر الحجم أو شغّل التكبير التلقائي.');
-  if (res.lost > 0.06) msgs.push('بعض الخطوط أرفع من 0.4 ملم وما راح تنطبع زين بالفوهة العادية. زد سماكة الحروف أو الحجم، أو اختر خط أعرض.');
+  if (res.lost > 0.06) msgs.push(hasEmblem() && res.cm === 'mono'
+    ? 'بعض التفاصيل أرفع من 0.4 ملم وما راح تنطبع زين بالفوهة العادية. كبّر الرمز أو زد سماكة الحروف أو اختر خط أعرض.'
+    : 'بعض خطوط الكتابة أرفع من 0.4 ملم وما راح تنطبع زين بالفوهة العادية. زد سماكة الحروف أو الحجم، أو اختر خط أعرض.');
+  if (res.lostEmblem > 0.3) msgs.push('تفاصيل الرمز صغيرة (مثل النجوم والكتابة داخل العلم) وبعضها ما راح يطلع. كبّر حجم الرمز أو خلّه لحاله بدون كتابة أو قلّل عدد الألوان.');
   var w = $('warn'); w.hidden = !msgs.length; w.textContent = msgs.join(' ');
 }
 
@@ -616,22 +872,97 @@ function buildFontGrid() {
   document.querySelectorAll('#fontTabs button').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.g === state.tab)); });
 }
 function refreshSamples() { var t = sampleText(); document.querySelectorAll('.fontcard .sample').forEach(function (s) { s.textContent = t; }); }
+
+// ---- symbols, flags and emoji picker
 var iconSide = 'L';
-function buildIcons() {
-  var grid = $('icongrid'); grid.textContent = '';
-  var cur = iconSide === 'L' ? state.iconL : state.iconR;
-  var none = document.createElement('button'); none.type = 'button'; none.textContent = 'بدون'; none.setAttribute('aria-pressed', String(!cur));
-  none.addEventListener('click', function () { setIcon(''); }); grid.append(none);
+function slotValue() { return iconSide === 'L' ? state.iconL : state.iconR; }
+function setSlot(v, rec) {
+  if (rec) state.emo[rec.u] = rec;
+  if (iconSide === 'L') state.iconL = v; else state.iconR = v;
+  markPressed(); schedule();
+}
+function markPressed() {
+  var cur = slotValue();
+  document.querySelectorAll('#icongrid button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.v || '') === (cur || ''))); });
+}
+var thumbIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+  es.forEach(function (e) { if (e.isIntersecting) { drawEmojiThumb(e.target, e.target._rec); thumbIO.unobserve(e.target); } });
+}, { root: null, rootMargin: '200px' }) : null;
+function emojiButton(rec) {
+  var b = document.createElement('button'); b.type = 'button'; b.dataset.v = 'e:' + rec.u;
+  var nm = rec.ar || rec.n; b.title = nm; b.setAttribute('aria-label', nm);
+  var cv = document.createElement('canvas'); cv.width = cv.height = 80; cv._rec = rec; b.append(cv);
+  if (thumbIO) thumbIO.observe(cv); else drawEmojiThumb(cv, rec);
+  b.addEventListener('click', function () { setSlot('e:' + rec.u, rec); });
+  return b;
+}
+function iconButtons(grid) {
   Object.keys(ICONS).forEach(function (k) {
-    var b = document.createElement('button'); b.type = 'button'; b.title = ICONS[k][0]; b.setAttribute('aria-label', ICONS[k][0]);
-    b.setAttribute('aria-pressed', String(cur === k));
+    var b = document.createElement('button'); b.type = 'button'; b.dataset.v = k; b.title = ICONS[k][0]; b.setAttribute('aria-label', ICONS[k][0]);
     var cv = document.createElement('canvas'); cv.width = cv.height = 64; var c = cv.getContext('2d');
-    var src = iconCanvas(k, 128); c.drawImage(src, 0, 0, 64, 64); c.globalCompositeOperation = 'source-in';
+    c.drawImage(iconCanvas(k, 128), 0, 0, 64, 64); c.globalCompositeOperation = 'source-in';
     c.fillStyle = getComputedStyle(document.body).color || '#17203a'; c.fillRect(0, 0, 64, 64);
-    b.append(cv); b.addEventListener('click', function () { setIcon(k); }); grid.append(b);
+    b.append(cv); b.addEventListener('click', function () { setSlot(k); }); grid.append(b);
   });
 }
-function setIcon(k) { if (iconSide === 'L') state.iconL = k; else state.iconR = k; buildIcons(); schedule(); }
+function norm(s) {
+  return (s || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/️/g, '');
+}
+var searchQ = '';
+function buildIcons() {
+  var grid = $('icongrid'), status = $('emoStatus'); grid.textContent = ''; status.textContent = '';
+  var none = document.createElement('button'); none.type = 'button'; none.dataset.v = ''; none.textContent = 'بدون';
+  none.addEventListener('click', function () { setSlot(''); }); grid.append(none);
+  document.querySelectorAll('#emoTabs button').forEach(function (t) { t.setAttribute('aria-selected', String(!searchQ && t.dataset.g === state.emoTab)); });
+  var my = ++buildIcons.n;
+  if (searchQ) {
+    status.textContent = 'أدوّر…';
+    loadAll().then(function () {
+      if (my !== buildIcons.n) return;
+      var q = norm(searchQ.trim()), toks = q.split(/\s+/).filter(Boolean), hits = [];
+      EMO_GROUPS.slice(1).forEach(function (g) { (emoData[g[0]] || []).forEach(function (e) {
+        if (e.u === searchQ.trim() || norm(e.u) === q) { hits.unshift(e); return; }
+        var hay = norm(e.ar + ' ' + e.n + ' ' + e.k);
+        if (toks.every(function (t) { return hay.indexOf(t) >= 0; })) hits.push(e);
+      }); });
+      hits.slice(0, 160).forEach(function (e) { grid.append(emojiButton(e)); });
+      status.textContent = hits.length ? (hits.length > 160 ? 'أول 160 نتيجة. اكتب كلمة أدق.' : '') : 'ما لقيت شي. جرّب كلمة ثانية بالعربي أو الإنجليزي، أو الصق الإيموجي نفسه.';
+      markPressed();
+    }).catch(function () { status.textContent = 'ما قدرت أحمّل الإيموجي. تأكد من الاتصال وجرّب مرة ثانية.'; });
+  } else if (state.emoTab === 'icons') {
+    iconButtons(grid); markPressed();
+  } else {
+    status.textContent = 'أحمّل…';
+    loadGroup(state.emoTab).then(function (list) {
+      if (my !== buildIcons.n) return;
+      list.forEach(function (e) { grid.append(emojiButton(e)); });
+      status.textContent = ''; markPressed();
+    }).catch(function () { status.textContent = 'ما قدرت أحمّل هذا القسم. تأكد من الاتصال وجرّب مرة ثانية.'; });
+  }
+}
+buildIcons.n = 0;
+function ensureSlots() {
+  var need = [state.iconL, state.iconR].filter(function (v) { return v && v.indexOf('e:') === 0 && !state.emo[v.slice(2)]; }).map(function (v) { return v.slice(2); });
+  if (!need.length) return Promise.resolve();
+  var flagsOnly = need.every(function (u) { return /[\uD83C][\uDDE6-\uDDFF]/.test(u); });
+  return (flagsOnly ? loadGroup('flags') : loadAll()).then(function () {
+    need.forEach(function (u) { if (emoByU[u]) state.emo[u] = emoByU[u]; });
+  }).catch(function () {});
+}
+function buildColorChips() {
+  var box = $('emoColors'); box.textContent = '';
+  [['L', 'يسار'], ['R', 'يمين']].forEach(function (s) {
+    var rec = slotEmoji(s[0] === 'L' ? state.iconL : state.iconR); if (!rec) return;
+    var row = document.createElement('div'); row.className = 'colrow';
+    var lb = document.createElement('span'); lb.className = 'lab2'; lb.textContent = (rec.ar || rec.n) + ' (' + s[1] + ')'; row.append(lb);
+    emoGroups(rec).forEach(function (g) {
+      var inp = document.createElement('input'); inp.type = 'color'; inp.value = g.out; inp.title = 'غيّر هذا اللون'; inp.setAttribute('aria-label', 'لون ' + g.out);
+      inp.addEventListener('input', function () { state.colorMap[g.hex] = inp.value; schedule(); });
+      row.append(inp);
+    });
+    box.append(row);
+  });
+}
 function swatches(id, list, keyName) {
   var row = $(id);
   list.forEach(function (c) {
@@ -640,7 +971,7 @@ function swatches(id, list, keyName) {
     b.addEventListener('click', function () {
       state[keyName] = c; row.querySelectorAll('.sw').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       if (keyName === 'plateColor') frameMat.color.set(c);
-      persist(); updatePlateMesh(current.polys);
+      persist(); if (colorMode() === 'layers' && keyName === 'textColor') regen(); else { updatePreview(current); updateFacts(current); }
     });
     row.append(b);
   });
@@ -664,7 +995,7 @@ $('fontfile').addEventListener('change', function () {
   file.arrayBuffer().then(function (buf) {
     var ff = new FontFace(USER_FONT.f, buf);
     return ff.load().then(function (loaded) {
-      document.fonts.add(loaded); USER_FONT.label = file.name.replace(/\.[^.]+$/, ''); iconCache = {};
+      document.fonts.add(loaded); USER_FONT.label = file.name.replace(/\.[^.]+$/, '');
       state.font = USER_FONT.f; $('upname').textContent = 'الخط المستخدم: ' + USER_FONT.label; buildFontGrid(); schedule();
     });
   }).catch(function () { $('upname').textContent = 'ما قدرت أقرأ هذا الملف. جرّب ملف TTF أو OTF.'; });
@@ -677,34 +1008,50 @@ function slug() {
   var t = (state.line1 + ' ' + state.line2).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 30);
   return 'nameplate' + (t ? '_' + t : '');
 }
-function instructions(name, files) {
-  return [
+function instructions(name, files, res) {
+  var lines = [
     'لوحة الاسم: ' + (state.line1 || '') + (state.line2 ? ' / ' + state.line2 : ''),
     'الخط: ' + (fontObj().label || fontObj().f) + '   التثبيت: ' + (state.grip === 'tight' ? 'أقوى' : 'عادي'),
-    '',
-    'الملفات:',
-    files.map(function (f) { return '  - ' + f; }).join('\n'),
-    '',
-    'الطباعة:',
-    '  - اطبع الملف مثل ما هو: الظهر على السرير والكتابة لفوق. بدون دعامات.',
-    '  - طبقة 0.2 ملم، 3 جدران، حشوة 15٪.',
-    state.mode === 'raised'
-      ? '  - للكتابة بلون ثاني: أضف تغيير فلمنت (Color change / M600) عند ارتفاع ' + fmt(ZTOP) + ' ملم.\n  - ولو عندك AMS: افتح ' + name + '_base.stl و ' + name + '_text.stl كجزأين لنفس القطعة، وكل جزء بلونه.'
-      : '  - الكتابة محفورة ' + fmt(state.height) + ' ملم: تقدر تعبيها بصبغ أو قلم بعد الطباعة.',
-    '',
-    'التركيب: ادف اللوحة من ورا في فتحة لسان البرواز لين تثبت. ولتغييرها ادفها من قدام.',
-    ''
-  ].join('\n');
+    '', 'الملفات:', files.map(function (f) { return '  - ' + f; }).join('\n'), '', 'الطباعة:',
+    '  - اطبع مثل ما هو: الظهر على السرير والوجه لفوق. بدون دعامات.', '  - طبقة 0.2 ملم، 3 جدران، حشوة 15٪.'];
+  if (res.cm === 'ams') {
+    lines.push('  - بالألوان (AMS): افتح كل ملفات STL مع بعض واختر "نعم" لما يسألك تحميلها كقطعة وحدة بأجزاء.');
+    lines.push('    ' + name + '_base.stl = لون البرواز ' + state.plateColor);
+    if (res.text) lines.push('    ' + name + '_text.stl = لون الكتابة ' + state.textColor);
+    res.parts.forEach(function (p, i) { lines.push('    ' + name + '_color' + (i + 1) + '_' + p.hex.replace('#', '') + '.stl = اللون ' + p.hex); });
+    lines.push('  - ملف ' + name + '.stl لحاله = كل شي بلون واحد (لو تبي تطبعها بدون ألوان).');
+  } else if (res.cm === 'layers') {
+    lines.push('  - ألوان بطبقات: أضف تغيير فلمنت (Color change / M600) عند هذي الارتفاعات:');
+    var zb = ZTOP;
+    lines.push('    من 0 إلى ' + fmt(ZTOP) + ' ملم: لون البرواز ' + state.plateColor);
+    res.levels.forEach(function (l, i) { lines.push('    عند ' + fmt(zb) + ' ملم: اللون ' + (i + 1) + ' ' + l.hex); zb = l.z; });
+  } else if (state.mode === 'raised') {
+    lines.push('  - للكتابة بلون ثاني: أضف تغيير فلمنت (Color change / M600) عند ارتفاع ' + fmt(ZTOP) + ' ملم.');
+    if (state.two) lines.push('  - ولو عندك AMS: افتح ' + name + '_base.stl و ' + name + '_text.stl كجزأين لنفس القطعة، وكل جزء بلونه.');
+  } else lines.push('  - الكتابة محفورة ' + fmt(state.height) + ' ملم: تقدر تعبيها بصبغ أو قلم بعد الطباعة.');
+  lines.push('', 'التركيب: ادف اللوحة من ورا في فتحة لسان البرواز لين تثبت. ولتغييرها ادفها من قدام.');
+  if (hasEmblem()) lines.push('', 'رسومات الإيموجي والأعلام: Twemoji، رخصة CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/).');
+  return lines.join('\n') + '\n';
 }
 function makeZip() {
-  var base = BASES[state.grip], polys = current.polys, name = slug(), mode = polys.length ? state.mode : 'none', files = [];
-  files.push({ name: name + '.stl', data: NP.stl(NP.buildPlate(base, polys, mode, state.height), name) });
-  if (mode === 'raised' && state.two) {
+  var res = current, base = BASES[state.grip], name = slug(), files = [], h = state.height;
+  if (!res.L) files.push({ name: name + '.stl', data: NP.stl(NP.buildPlate(base, [], 'none', 0), name) });
+  else if (res.cm === 'ams') {
+    files.push({ name: name + '.stl', data: NP.stl(NP.buildPlate(base, res.union, 'raised', h), name) });
     files.push({ name: name + '_base.stl', data: NP.stl(NP.buildPlate(base, [], 'none', 0), name) });
-    files.push({ name: name + '_text.stl', data: NP.stl(NP.buildText(base, polys, state.height), name) });
+    if (res.text) files.push({ name: name + '_text.stl', data: NP.stl(NP.buildSolid(res.text.polys, ZTOP, ZTOP + h), name) });
+    res.parts.forEach(function (p, i) { files.push({ name: name + '_color' + (i + 1) + '_' + p.hex.replace('#', '') + '.stl', data: NP.stl(NP.buildSolid(p.polys, ZTOP, ZTOP + h), name) }); });
+  } else if (res.cm === 'layers') {
+    files.push({ name: name + '.stl', data: NP.stl(NP.buildTerraces(base, res.levels.map(function (l) { return { polys: l.polys, z: l.z }; })), name) });
+  } else {
+    var polys = res.text ? res.text.polys : [], mode = polys.length ? state.mode : 'none';
+    files.push({ name: name + '.stl', data: NP.stl(NP.buildPlate(base, polys, mode, h), name) });
+    if (mode === 'raised' && state.two) {
+      files.push({ name: name + '_base.stl', data: NP.stl(NP.buildPlate(base, [], 'none', 0), name) });
+      files.push({ name: name + '_text.stl', data: NP.stl(NP.buildText(base, polys, h), name) });
+    }
   }
-  var txt = 'طريقة_الطباعة.txt';
-  files.push({ name: txt, data: new TextEncoder().encode(instructions(name, files.map(function (f) { return f.name; }))) });
+  files.push({ name: 'طريقة_الطباعة.txt', data: new TextEncoder().encode(instructions(name, files.map(function (f) { return f.name; }), res)) });
   return { name: name, bytes: NP.zip(files) };
 }
 function setMsg(t, cls) { var m = $('dlmsg'); m.textContent = t; m.className = cls || ''; }
@@ -713,7 +1060,7 @@ $('dl').addEventListener('click', function () {
   try { z = makeZip(); } catch (e) { console.error(e); setMsg('صار خطأ وأنا أجهز الملف. غيّر النص شوي وجرّب مرة ثانية.', 'bad'); return; }
   var filename = z.name + '.zip', blob = new Blob([z.bytes], { type: 'application/zip' });
   if (downloads) {
-    downloads.save({ filename: filename, data: blob }).then(function () { setMsg('تم. افتح ملف ' + filename + ' وطلّع منه ملف STL.', 'ok'); })
+    downloads.save({ filename: filename, data: blob }).then(function () { setMsg('تم. افتح ملف ' + filename + ' وطلّع منه ملفات STL.', 'ok'); })
       .catch(function (e) {
         var c = e && e.code;
         if (c === 'declined') setMsg('ألغيت التحميل. اضغط الزر مرة ثانية لما تكون جاهز.');
@@ -729,7 +1076,20 @@ $('dl').addEventListener('click', function () {
     setMsg('التحميل مو متاح في هذا العرض. افتح الصفحة من claude.ai في المتصفح.', 'bad');
   }
 });
-window.__nameplate = { state: state, makeZip: makeZip, current: function () { return current; }, regen: regen };
+function selfCheck() {                                  // open-edge count of every file the download would contain
+  var res = current, base = BASES[state.grip], h = state.height, out = {};
+  if (!res.L) return out;
+  if (res.cm === 'ams') {
+    out.all = NP.openEdges(NP.buildPlate(base, res.union, 'raised', h));
+    if (res.text) out.text = NP.openEdges(NP.buildSolid(res.text.polys, ZTOP, ZTOP + h));
+    res.parts.forEach(function (p, i) { out['c' + i] = NP.openEdges(NP.buildSolid(p.polys, ZTOP, ZTOP + h)); });
+  } else if (res.cm === 'layers') out.layers = NP.openEdges(NP.buildTerraces(base, res.levels.map(function (l) { return { polys: l.polys, z: l.z }; })));
+  else out.plate = NP.openEdges(NP.buildPlate(base, res.text ? res.text.polys : [], res.text ? state.mode : 'none', h));
+  return out;
+}
+window.__nameplate = { state: state, makeZip: makeZip, current: function () { return current; }, regen: regen, selfCheck: selfCheck,
+  useEmoji: function (u) { return loadAll().then(function () { state.emo[u] = emoByU[u]; state.iconL = 'e:' + u; }); },
+  list: function () { return loadAll().then(function () { return EMO_GROUPS.slice(1).map(function (g) { return [g[0], emoData[g[0]].map(function (e) { return e.u; })]; }); }); } };
 
 // ---------------------------------------------------------------- start
 $('line1').value = state.line1; $('line2').value = state.line2; $('auto').checked = state.auto; $('two').checked = state.two;
@@ -737,13 +1097,23 @@ $('line1').value = state.line1; $('line2').value = state.line2; $('auto').checke
 $('auto').addEventListener('change', function () { state.auto = this.checked; schedule(); });
 $('two').addEventListener('change', function () { state.two = this.checked; persist(); });
 bindRange('size', 'size'); bindRange('thick', 'thick'); bindRange('spacing', 'spacing'); bindRange('l2', 'l2'); bindRange('iconScale', 'iconScale'); bindRange('height', 'height');
+bindRange('maxColors', 'maxColors');
 if (!('letterSpacing' in mctx)) { $('spacing').disabled = true; $('spacingOut').textContent = 'غير مدعوم في هذا المتصفح'; }
-segment('modeSeg', 'mode', 'mode'); segment('gripSeg', 'grip', 'grip');
+segment('modeSeg', 'mode', 'mode'); segment('gripSeg', 'grip', 'grip'); segment('cmodeSeg', 'cmode', 'cmode');
 document.querySelectorAll('#iconSide button').forEach(function (b) { b.addEventListener('click', function () {
-  iconSide = b.dataset.side; document.querySelectorAll('#iconSide button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); buildIcons(); }); });
+  iconSide = b.dataset.side; document.querySelectorAll('#iconSide button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); markPressed(); }); });
+var tabs = $('emoTabs');
+EMO_GROUPS.forEach(function (g) {
+  var t = document.createElement('button'); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.g = g[0]; t.textContent = g[1];
+  t.addEventListener('click', function () { state.emoTab = g[0]; searchQ = ''; $('emoSearch').value = ''; persist(); buildIcons(); });
+  tabs.append(t);
+});
+var stimer = 0;
+$('emoSearch').addEventListener('input', function () { var v = this.value; clearTimeout(stimer); stimer = setTimeout(function () { searchQ = v.trim(); buildIcons(); }, 200); });
 document.querySelectorAll('#fontTabs button').forEach(function (t) { t.addEventListener('click', function () { state.tab = t.dataset.g; persist(); buildFontGrid(); }); });
 document.querySelectorAll('.viewbtns button').forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); }); });
 swatches('plateSw', PLATE_COLORS, 'plateColor'); swatches('textSw', TEXT_COLORS, 'textColor'); frameMat.color.set(state.plateColor);
 buildSymbols(); buildFontGrid(); buildIcons(); refreshOutputs(); resize(); setView('front'); regen();
 })();
 </script>
+
