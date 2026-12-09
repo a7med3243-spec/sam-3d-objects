@@ -228,7 +228,7 @@ input[type="search"] { font: inherit; font-size: 16px; width: 100%; padding: 9px
           <button type="button" data-grip="normal" aria-pressed="true">تثبيت عادي</button>
           <button type="button" data-grip="tight" aria-pressed="false">تثبيت أقوى</button>
         </div>
-        <label class="switch" for="two"><input type="checkbox" id="two"> أضف ملفين للطباعة بلونين (AMS)</label>
+        <label class="switch" for="two"><input type="checkbox" id="two"> أضف ملفات بلونين للـAMS (مع ملف 3MF جاهز)</label>
         <p class="note" id="printNote"></p>
       </section>
     </div>
@@ -238,7 +238,7 @@ input[type="search"] { font: inherit; font-size: 16px; width: 100%; padding: 9px
 <div class="dlbar">
   <div class="in">
     <button type="button" class="primary" id="dl">تحميل ملف الطباعة</button>
-    <span id="dlmsg" role="status">ملف ZIP فيه ملف STL للوحة وطريقة الطباعة.</span>
+    <span id="dlmsg" role="status">ملف ZIP فيه ملفات الطباعة (STL، و3MF بالألوان لو اخترت ألوان) وطريقة الطباعة.</span>
   </div>
 </div>
 
@@ -509,7 +509,65 @@ var NP = (function () {
     return out;
   }
 
-  return { decodeBase: decodeBase, buildPlate: buildPlate, buildText: buildText, buildTerraces: buildTerraces, buildSolid: buildSolid, openEdges: openEdges, stl: stl, zip: zip, area: area, orient: orient, inside: inside };
+  // 3MF: one object whose parts each carry their colour (materials extension m:colorgroup, as
+  // pid/pindex on the part and pid/p1 on every triangle). Bambu Studio 2.5+ reads exactly this
+  // form (it matches the literal "m:colorgroup" / "m:color" tags) and offers the colours as
+  // filaments; other slicers still get one object made of separate, named parts.
+  // parts: [{name, tris (triangle soup), color '#rrggbb'}]; opt: {title, at: [x, y]}
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]; }); }
+  function weld(tris) {             // same vertex key as openEdges, so the mesh it called closed stays closed
+    var map = new Map(), verts = [], idx = [], dropped = 0;
+    function v(i) {
+      var x = tris[i].toFixed(4), y = tris[i + 1].toFixed(4), z = tris[i + 2].toFixed(4), key = x + ',' + y + ',' + z, id = map.get(key);
+      if (id === undefined) { id = verts.length; map.set(key, id); verts.push([x, y, z]); }
+      return id;
+    }
+    for (var t = 0; t < tris.length; t += 9) {
+      var a = v(t), b = v(t + 3), c = v(t + 6);
+      if (a === b || b === c || a === c) { dropped++; continue; }
+      idx.push(a, b, c);
+    }
+    return { verts: verts, idx: idx, dropped: dropped };
+  }
+  function make3mf(parts, opt) {
+    opt = opt || {};
+    var cols = [], ci = {}, x = [];
+    parts.forEach(function (p) { var c = p.color.toUpperCase(); if (!(c in ci)) { ci[c] = cols.length; cols.push(c); } });
+    x.push('<?xml version="1.0" encoding="UTF-8"?>',
+      '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">',
+      ' <metadata name="Title">' + esc(opt.title || 'nameplate') + '</metadata>',
+      ' <metadata name="Application">Nameplate Maker</metadata>',
+      ' <resources>', '  <m:colorgroup id="1">');
+    cols.forEach(function (c) { x.push('   <m:color color="' + c + '"/>'); });
+    x.push('  </m:colorgroup>');
+    var lo = [Infinity, Infinity], hi = [-Infinity, -Infinity], stats = [];
+    parts.forEach(function (p, k) {
+      var m = weld(p.tris), mi = ci[p.color.toUpperCase()], s = [];
+      stats.push({ name: p.name, verts: m.verts.length, tris: m.idx.length / 3, dropped: m.dropped });
+      s.push('  <object id="' + (k + 2) + '" name="' + esc(p.name) + '" type="model" pid="1" pindex="' + mi + '">', '   <mesh>', '    <vertices>');
+      m.verts.forEach(function (v) {
+        lo[0] = Math.min(lo[0], +v[0]); lo[1] = Math.min(lo[1], +v[1]); hi[0] = Math.max(hi[0], +v[0]); hi[1] = Math.max(hi[1], +v[1]);
+        s.push('     <vertex x="' + v[0] + '" y="' + v[1] + '" z="' + v[2] + '"/>');
+      });
+      s.push('    </vertices>', '    <triangles>');
+      for (var t = 0; t < m.idx.length; t += 3) s.push('     <triangle v1="' + m.idx[t] + '" v2="' + m.idx[t + 1] + '" v3="' + m.idx[t + 2] + '" pid="1" p1="' + mi + '"/>');
+      s.push('    </triangles>', '   </mesh>', '  </object>');
+      x.push(s.join('\n'));
+    });
+    var top = parts.length + 2, at = opt.at || [90, 90];
+    x.push('  <object id="' + top + '" name="' + esc(opt.title || 'nameplate') + '" type="model">', '   <components>');
+    parts.forEach(function (p, k) { x.push('    <component objectid="' + (k + 2) + '"/>'); });
+    x.push('   </components>', '  </object>', ' </resources>', ' <build>',
+      '  <item objectid="' + top + '" transform="1 0 0 0 1 0 0 0 1 ' + (at[0] - (lo[0] + hi[0]) / 2).toFixed(4) + ' ' + (at[1] - (lo[1] + hi[1]) / 2).toFixed(4) + ' 0"/>',
+      ' </build>', '</model>', '');
+    var files = [
+      { name: '[Content_Types].xml', data: utf8('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n</Types>\n') },
+      { name: '_rels/.rels', data: utf8('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>\n') },
+      { name: '3D/3dmodel.model', data: utf8(x.join('\n')) }];
+    return { bytes: zip(files), colors: cols, stats: stats };
+  }
+
+  return { decodeBase: decodeBase, buildPlate: buildPlate, buildText: buildText, buildTerraces: buildTerraces, buildSolid: buildSolid, openEdges: openEdges, stl: stl, zip: zip, make3mf: make3mf, area: area, orient: orient, inside: inside };
 })();
 if (typeof module !== 'undefined') module.exports = NP;
 </script>
@@ -886,6 +944,14 @@ function outlines() {
     var fo = fieldOf(colorMasks[hex].ctx, 0); colorPool.push(colorMasks[hex].cv);
     if (fo) { var polys = closedPolys(fo.F, solidOk); if (polys.length) parts.push({ hex: hex, F: fo.F, raw: fo.raw, polys: polys, area: count(fo.F) }); }
   });
+  // biggest colour first: where two colours' outlines overlap by a hair, the slicer lets the later
+  // (smaller) part win, so small details stay on top. Sized by the final outlines (what gets printed),
+  // not the pixel count: closedPolys may have grown an outline a little.
+  function outlineArea(polys) {
+    return polys.reduce(function (s, p) { return s + p.reduce(function (t, r, k) { var a = Math.abs(NP.area(r)); return k ? t - a : t + a; }, 0); }, 0);
+  }
+  parts.forEach(function (p) { p.size = outlineArea(p.polys); });
+  parts.sort(function (a, b) { return b.size - a.size; });
   var text = t ? { F: t.F, raw: t.raw, polys: closedPolys(t.F, plateOk), area: count(t.F) } : null;
   if (text && !text.polys.length) text = null;
   var all = (text ? [text] : []).concat(parts);
@@ -1033,7 +1099,7 @@ function updatePreview(res) {
 var current = { L: null, text: null, parts: [], union: [], cm: 'mono' }, token = 0, timer = 0;
 function fmt(v, d) { return Number(v).toFixed(d == null ? 1 : d); }
 var CMODE_NOTE = {
-  ams: 'كل لون بملف STL مستقل. افتح كل الملفات مع بعض في Bambu Studio أو Orca واختر <b>نعم</b> لما يسألك تحميلها كقطعة وحدة بأجزاء، وحط لكل جزء لونه.',
+  ams: 'ينزل لك ملف <b>3MF</b> الألوان جاهزة فيه: افتحه في Bambu Studio (2.5 أو أحدث) واضغط OK في شباك الألوان، وكل جزء ياخذ لونه بروحه. ومعه ملفات STL لكل لون لو تبيها.',
   layers: 'لطابعة بدون AMS: كل لون بارتفاع مختلف، وتغيّر الفلمنت عند الارتفاعات اللي تحت. الألوان المتجاورة تطلع بدرجات ارتفاع خفيفة.',
   mono: 'الرمز يطلع بلون الكتابة. تقدر تلوّنه بقلم أو صبغ بعد الطباعة.'
 };
@@ -1054,9 +1120,9 @@ function refreshOutputs() {
   document.querySelectorAll('#cmodeSeg button').forEach(function (b) { b.disabled = state.mode !== 'raised'; });
   var p;
   if (state.mode !== 'raised') p = 'اطبعها مثل ما هي في الملف، الوجه لفوق. طبقة 0.2 ملم، بدون دعامات. تقدر تعبي الحفر بلون أو صبغ بعد الطباعة.';
-  else if (cm === 'ams') p = 'اطبعها مثل ما هي في الملف، الكتابة لفوق. طبقة 0.2 ملم، بدون دعامات. <b>بالألوان:</b> افتح ملفات _base و _text و _color كأجزاء لقطعة وحدة، وكل جزء بفلمنته.';
+  else if (cm === 'ams') p = 'اطبعها مثل ما هي في الملف، الكتابة لفوق. طبقة 0.2 ملم، بدون دعامات. <b>بالألوان:</b> افتح ملف <b>3MF</b> في Bambu Studio واضغط OK في شباك الألوان، وكل جزء ياخذ لونه. (أو ملفات STL اللي معه كأجزاء لقطعة وحدة.)';
   else if (cm === 'layers') p = 'اطبعها مثل ما هي في الملف، طبقة 0.2 ملم، بدون دعامات. <b>غيّر الفلمنت</b> عند الارتفاعات المكتوبة فوق المعاينة.';
-  else p = 'اطبعها مثل ما هي في الملف، الكتابة لفوق. طبقة 0.2 ملم، بدون دعامات. <b>للون ثاني:</b> غيّر الفلمنت عند <b>' + fmt(ZTOP) + ' ملم</b>. ولو عندك AMS استخدم الملفين _base و _text كأجزاء لنفس القطعة.';
+  else p = 'اطبعها مثل ما هي في الملف، الكتابة لفوق. طبقة 0.2 ملم، بدون دعامات. <b>للون ثاني:</b> غيّر الفلمنت عند <b>' + fmt(ZTOP) + ' ملم</b>.' + (state.two ? ' ولو عندك AMS افتح ملف <b>3MF</b> (اللونين جاهزين فيه).' : '');
   $('printNote').innerHTML = p;
 }
 function schedule() { clearTimeout(timer); timer = setTimeout(regen, 90); persist(); refreshOutputs(); }
@@ -1273,14 +1339,24 @@ function slug() {
   var t = (state.line1 + ' ' + state.line2).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 30);
   return 'nameplate' + (t ? '_' + t : '');
 }
-function instructions(name, files, res) {
+function instructions(name, files, res, m3) {
   var lines = [
     'لوحة الاسم: ' + (state.line1 || '') + (state.line2 ? ' / ' + state.line2 : ''),
     'الخط: ' + (fontObj().label || fontObj().f) + '   التثبيت: ' + (state.grip === 'tight' ? 'أقوى' : 'عادي'),
     '', 'الملفات:', files.map(function (f) { return '  - ' + f; }).join('\n'), '', 'الطباعة:',
     '  - اطبع مثل ما هو: الظهر على السرير والوجه لفوق. بدون دعامات.', '  - طبقة 0.2 ملم، 3 جدران، حشوة 15٪.'];
+  if (m3) {
+    lines.push('', 'الأسهل: ملف ' + name + '.3mf (الألوان جاهزة فيه):',
+      '  1) في Bambu Studio (نسخة 2.5 أو أحدث): اسحب الملف للبرنامج أو File > Import.',
+      '  2) بيطلع لك شباك ألوان الموديل: خله يضيف الألوان كفلمنتات (أو اربط كل لون بفلمنت عندك) واضغط OK.',
+      '     كل جزء ياخذ لونه بروحه، ما تحتاج تلون شي بيدك.',
+      '  3) لما ترسل للطابعة، تأكد إن كل لون مربوط بخانة الـAMS اللي فيها نفس اللون.',
+      '  الألوان في الملف (' + m3.colors.length + '): ' + m3.colors.join('  '),
+      '  - Orca Slicer والبرامج الثانية: تقرأ الأجزاء بس بدون ألوان. كل جزء اسمه فيه لونه (plate / text / color 1 #...)،',
+      '    اختر لكل جزء الفلمنت حقه. أو استخدم ملفات STL تحت.', '');
+  }
   if (res.cm === 'ams') {
-    lines.push('  - بالألوان (AMS): افتح كل ملفات STL مع بعض واختر "نعم" لما يسألك تحميلها كقطعة وحدة بأجزاء.');
+    lines.push('  - بملفات STL (لو ما تبي 3MF): افتح كل ملفات STL مع بعض واختر "نعم" لما يسألك تحميلها كقطعة وحدة بأجزاء.');
     lines.push('    ' + name + '_base.stl = لون البرواز ' + state.plateColor);
     if (res.text) lines.push('    ' + name + '_text.stl = لون الكتابة ' + state.textColor);
     res.parts.forEach(function (p, i) { lines.push('    ' + name + '_color' + (i + 1) + '_' + p.hex.replace('#', '') + '.stl = اللون ' + p.hex); });
@@ -1292,7 +1368,7 @@ function instructions(name, files, res) {
     res.levels.forEach(function (l, i) { lines.push('    عند ' + fmt(zb) + ' ملم: اللون ' + (i + 1) + ' ' + l.hex); zb = l.z; });
   } else if (state.mode === 'raised') {
     lines.push('  - للكتابة بلون ثاني: أضف تغيير فلمنت (Color change / M600) عند ارتفاع ' + fmt(ZTOP) + ' ملم.');
-    if (state.two) lines.push('  - ولو عندك AMS: افتح ' + name + '_base.stl و ' + name + '_text.stl كجزأين لنفس القطعة، وكل جزء بلونه.');
+    if (state.two) lines.push('  - ولو عندك AMS: افتح ' + name + '.3mf (الألوان جاهزة)، أو ' + name + '_base.stl و ' + name + '_text.stl كجزأين لنفس القطعة وكل جزء بلونه.');
   } else lines.push('  - الكتابة محفورة ' + fmt(state.height) + ' ملم: تقدر تعبيها بصبغ أو قلم بعد الطباعة.');
   lines.push('', 'التركيب: ادف اللوحة من ورا في فتحة لسان البرواز لين تثبت. ولتغييرها ادفها من قدام.');
   if (hasEmblem()) lines.push('', 'رسومات الإيموجي والأعلام: Twemoji، رخصة CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/).');
@@ -1300,24 +1376,32 @@ function instructions(name, files, res) {
 }
 function makeZip() {
   var res = current, base = BASES[state.grip], name = slug(), files = [], h = state.height;
+  var pieces = null;                                   // coloured parts that also go into the 3MF
   if (!res.L) files.push({ name: name + '.stl', data: NP.stl(NP.buildPlate(base, [], 'none', 0), name) });
   else if (res.cm === 'ams') {
+    pieces = [{ name: 'plate', file: name + '_base.stl', tris: NP.buildPlate(base, [], 'none', 0), color: state.plateColor }];
+    if (res.text) pieces.push({ name: 'text', file: name + '_text.stl', tris: NP.buildSolid(res.text.polys, ZTOP, ZTOP + h), color: state.textColor });
+    res.parts.forEach(function (p, i) { pieces.push({ name: 'color ' + (i + 1) + ' ' + p.hex.toUpperCase(), file: name + '_color' + (i + 1) + '_' + p.hex.replace('#', '') + '.stl', tris: NP.buildSolid(p.polys, ZTOP, ZTOP + h), color: p.hex }); });
     files.push({ name: name + '.stl', data: NP.stl(NP.buildPlate(base, res.union, 'raised', h), name) });
-    files.push({ name: name + '_base.stl', data: NP.stl(NP.buildPlate(base, [], 'none', 0), name) });
-    if (res.text) files.push({ name: name + '_text.stl', data: NP.stl(NP.buildSolid(res.text.polys, ZTOP, ZTOP + h), name) });
-    res.parts.forEach(function (p, i) { files.push({ name: name + '_color' + (i + 1) + '_' + p.hex.replace('#', '') + '.stl', data: NP.stl(NP.buildSolid(p.polys, ZTOP, ZTOP + h), name) }); });
+    pieces.forEach(function (p) { files.push({ name: p.file, data: NP.stl(p.tris, name) }); });
   } else if (res.cm === 'layers') {
     files.push({ name: name + '.stl', data: NP.stl(NP.buildTerraces(base, res.levels.map(function (l) { return { polys: l.polys, z: l.z }; })), name) });
   } else {
     var polys = res.text ? res.text.polys : [], mode = polys.length ? state.mode : 'none';
     files.push({ name: name + '.stl', data: NP.stl(NP.buildPlate(base, polys, mode, h), name) });
     if (mode === 'raised' && state.two) {
-      files.push({ name: name + '_base.stl', data: NP.stl(NP.buildPlate(base, [], 'none', 0), name) });
-      files.push({ name: name + '_text.stl', data: NP.stl(NP.buildText(base, polys, h), name) });
+      pieces = [{ name: 'plate', file: name + '_base.stl', tris: NP.buildPlate(base, [], 'none', 0), color: state.plateColor },
+                { name: 'text', file: name + '_text.stl', tris: NP.buildText(base, polys, h), color: state.textColor }];
+      pieces.forEach(function (p) { files.push({ name: p.file, data: NP.stl(p.tris, name) }); });
     }
   }
-  files.push({ name: 'طريقة_الطباعة.txt', data: new TextEncoder().encode(instructions(name, files.map(function (f) { return f.name; }), res)) });
-  return { name: name, bytes: NP.zip(files) };
+  var m3 = null;
+  if (pieces) {
+    m3 = NP.make3mf(pieces, { title: name });
+    files.unshift({ name: name + '.3mf', data: m3.bytes });
+  }
+  files.push({ name: 'طريقة_الطباعة.txt', data: new TextEncoder().encode(instructions(name, files.map(function (f) { return f.name; }), res, m3)) });
+  return { name: name, bytes: NP.zip(files), has3mf: !!m3, colors: m3 ? m3.colors : [], stats: m3 ? m3.stats : [] };
 }
 function setMsg(t, cls) { var m = $('dlmsg'); m.textContent = t; m.className = cls || ''; }
 $('dl').addEventListener('click', function () {
@@ -1325,7 +1409,7 @@ $('dl').addEventListener('click', function () {
   try { z = makeZip(); } catch (e) { console.error(e); setMsg('صار خطأ وأنا أجهز الملف. غيّر النص شوي وجرّب مرة ثانية.', 'bad'); return; }
   var filename = z.name + '.zip', blob = new Blob([z.bytes], { type: 'application/zip' });
   if (downloads) {
-    downloads.save({ filename: filename, data: blob }).then(function () { setMsg('تم. افتح ملف ' + filename + ' وطلّع منه ملفات STL.', 'ok'); })
+    downloads.save({ filename: filename, data: blob }).then(function () { setMsg('تم. افتح ملف ' + filename + ' وطلّع منه ' + (z.has3mf ? 'ملف ' + z.name + '.3mf (الألوان جاهزة فيه).' : 'ملفات STL.'), 'ok'); })
       .catch(function (e) {
         var c = e && e.code;
         if (c === 'declined') setMsg('ألغيت التحميل. اضغط الزر مرة ثانية لما تكون جاهز.');
@@ -1360,7 +1444,7 @@ window.__nameplate = { state: state, makeZip: makeZip, current: function () { re
 $('line1').value = state.line1; $('line2').value = state.line2; $('auto').checked = state.auto; $('two').checked = state.two;
 ['line1', 'line2'].forEach(function (id) { $(id).addEventListener('input', function () { state[id] = this.value; refreshSamples(); schedule(); }); });
 $('auto').addEventListener('change', function () { state.auto = this.checked; schedule(); });
-$('two').addEventListener('change', function () { state.two = this.checked; persist(); });
+$('two').addEventListener('change', function () { state.two = this.checked; persist(); refreshOutputs(); });
 bindRange('size', 'size'); bindRange('thick', 'thick'); bindRange('spacing', 'spacing'); bindRange('l2', 'l2'); bindRange('iconScale', 'iconScale'); bindRange('height', 'height');
 bindRange('maxColors', 'maxColors');
 if (!('letterSpacing' in mctx)) { $('spacing').disabled = true; $('spacingOut').textContent = 'غير مدعوم في هذا المتصفح'; }

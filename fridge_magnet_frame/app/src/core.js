@@ -260,6 +260,64 @@ var NP = (function () {
     return out;
   }
 
-  return { decodeBase: decodeBase, buildPlate: buildPlate, buildText: buildText, buildTerraces: buildTerraces, buildSolid: buildSolid, openEdges: openEdges, stl: stl, zip: zip, area: area, orient: orient, inside: inside };
+  // 3MF: one object whose parts each carry their colour (materials extension m:colorgroup, as
+  // pid/pindex on the part and pid/p1 on every triangle). Bambu Studio 2.5+ reads exactly this
+  // form (it matches the literal "m:colorgroup" / "m:color" tags) and offers the colours as
+  // filaments; other slicers still get one object made of separate, named parts.
+  // parts: [{name, tris (triangle soup), color '#rrggbb'}]; opt: {title, at: [x, y]}
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]; }); }
+  function weld(tris) {             // same vertex key as openEdges, so the mesh it called closed stays closed
+    var map = new Map(), verts = [], idx = [], dropped = 0;
+    function v(i) {
+      var x = tris[i].toFixed(4), y = tris[i + 1].toFixed(4), z = tris[i + 2].toFixed(4), key = x + ',' + y + ',' + z, id = map.get(key);
+      if (id === undefined) { id = verts.length; map.set(key, id); verts.push([x, y, z]); }
+      return id;
+    }
+    for (var t = 0; t < tris.length; t += 9) {
+      var a = v(t), b = v(t + 3), c = v(t + 6);
+      if (a === b || b === c || a === c) { dropped++; continue; }
+      idx.push(a, b, c);
+    }
+    return { verts: verts, idx: idx, dropped: dropped };
+  }
+  function make3mf(parts, opt) {
+    opt = opt || {};
+    var cols = [], ci = {}, x = [];
+    parts.forEach(function (p) { var c = p.color.toUpperCase(); if (!(c in ci)) { ci[c] = cols.length; cols.push(c); } });
+    x.push('<?xml version="1.0" encoding="UTF-8"?>',
+      '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">',
+      ' <metadata name="Title">' + esc(opt.title || 'nameplate') + '</metadata>',
+      ' <metadata name="Application">Nameplate Maker</metadata>',
+      ' <resources>', '  <m:colorgroup id="1">');
+    cols.forEach(function (c) { x.push('   <m:color color="' + c + '"/>'); });
+    x.push('  </m:colorgroup>');
+    var lo = [Infinity, Infinity], hi = [-Infinity, -Infinity], stats = [];
+    parts.forEach(function (p, k) {
+      var m = weld(p.tris), mi = ci[p.color.toUpperCase()], s = [];
+      stats.push({ name: p.name, verts: m.verts.length, tris: m.idx.length / 3, dropped: m.dropped });
+      s.push('  <object id="' + (k + 2) + '" name="' + esc(p.name) + '" type="model" pid="1" pindex="' + mi + '">', '   <mesh>', '    <vertices>');
+      m.verts.forEach(function (v) {
+        lo[0] = Math.min(lo[0], +v[0]); lo[1] = Math.min(lo[1], +v[1]); hi[0] = Math.max(hi[0], +v[0]); hi[1] = Math.max(hi[1], +v[1]);
+        s.push('     <vertex x="' + v[0] + '" y="' + v[1] + '" z="' + v[2] + '"/>');
+      });
+      s.push('    </vertices>', '    <triangles>');
+      for (var t = 0; t < m.idx.length; t += 3) s.push('     <triangle v1="' + m.idx[t] + '" v2="' + m.idx[t + 1] + '" v3="' + m.idx[t + 2] + '" pid="1" p1="' + mi + '"/>');
+      s.push('    </triangles>', '   </mesh>', '  </object>');
+      x.push(s.join('\n'));
+    });
+    var top = parts.length + 2, at = opt.at || [90, 90];
+    x.push('  <object id="' + top + '" name="' + esc(opt.title || 'nameplate') + '" type="model">', '   <components>');
+    parts.forEach(function (p, k) { x.push('    <component objectid="' + (k + 2) + '"/>'); });
+    x.push('   </components>', '  </object>', ' </resources>', ' <build>',
+      '  <item objectid="' + top + '" transform="1 0 0 0 1 0 0 0 1 ' + (at[0] - (lo[0] + hi[0]) / 2).toFixed(4) + ' ' + (at[1] - (lo[1] + hi[1]) / 2).toFixed(4) + ' 0"/>',
+      ' </build>', '</model>', '');
+    var files = [
+      { name: '[Content_Types].xml', data: utf8('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n</Types>\n') },
+      { name: '_rels/.rels', data: utf8('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>\n') },
+      { name: '3D/3dmodel.model', data: utf8(x.join('\n')) }];
+    return { bytes: zip(files), colors: cols, stats: stats };
+  }
+
+  return { decodeBase: decodeBase, buildPlate: buildPlate, buildText: buildText, buildTerraces: buildTerraces, buildSolid: buildSolid, openEdges: openEdges, stl: stl, zip: zip, make3mf: make3mf, area: area, orient: orient, inside: inside };
 })();
 if (typeof module !== 'undefined') module.exports = NP;
