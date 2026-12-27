@@ -34,7 +34,7 @@ Why two wide lines: with three 0.42 mm lines, a raised pattern cuts the middle l
 
 - Walls 1.2 mm, floor 1.0 mm. If the outside has a raised pattern (0.45 mm), sink the same pattern into the inside, so the wall keeps one thickness.
 - Outside slopes up to 45°, insides of domes up to 55°, flat bridges up to about 9 mm. Then nothing needs supports.
-- Engraved text: strokes at least 0.7 mm wide, 0.4 mm deep.
+- Engraved text: strokes at least 0.7 mm wide, 0.4 mm deep. Keep it at least 2 mm from the edge of the base, and look at the sliced first layer: letters that reach the edge break the outline.
 - Lift-off lids: 0.3 mm gap a side. Twist threads: 0.35 mm a side, 45° flanks.
 - Lock a round lid with tabs that turn under the rim (0.95 mm deep, five gaps of 30°). Do not use rigid click beads on a closed ring: a fit simulation gave about 420 N to close.
 - Clip legs must be split so they can spring: slot 4.2 mm, neck 3.6 mm with a 1.8 mm slit that runs 8 mm up, hooks 0.7 mm. A fit simulation gave about 16 N to push in (6 to 24 N across the print tolerance). Print handles flat, so the layers run along the arch.
