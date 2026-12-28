@@ -37,10 +37,13 @@ Why two wide lines: with three 0.42 mm lines, a raised pattern cuts the middle l
 - Engraved text: strokes at least 0.7 mm wide, 0.4 mm deep. Keep it at least 2 mm from the edge of the base, and look at the sliced first layer: letters that reach the edge break the outline.
 - Lift-off lids: 0.3 mm gap a side. Twist threads: 0.35 mm a side, 45° flanks.
 - Lock a round lid with tabs that turn under the rim (0.95 mm deep, five gaps of 30°). Do not use rigid click beads on a closed ring: a fit simulation gave about 420 N to close.
-- Clip legs must be split so they can spring: slot 4.2 mm, neck 3.6 mm with a 1.8 mm slit that runs 8 mm up, hooks 0.7 mm. A fit simulation gave about 16 N to push in (6 to 24 N across the print tolerance). Print handles flat, so the layers run along the arch.
+- One-piece lid with a handle (what the user prefers over a snap-in handle): print it standing on its rim, handle up. Under the lid put a lip ring and ribs at most 12 mm apart, two of them under the edges of the handle's feet, then one 0.24 mm layer of 1.2 mm beams across the ribs. The slicer may run the first ceiling layer along the ribs, 44 mm through the air, so ribs alone are not enough. Check the toolpaths, not just the overhang angles.
+- Handle on such a lid: a hollow tube with 1.2 mm walls (with a solid one the whole lid took about 20% longer to print), round up to 52° from upright and then a flat bridge of 9 mm. Chamfer the feet 2.4 mm where they meet the lid.
+- Only if a handle has to be a separate part: split the clip legs so they can spring (slot 4.2 mm, neck 3.6 mm with a 1.8 mm slit that runs 8 mm up, hooks 0.7 mm, about 16 N to push in by simulation), and print it flat, so the layers run along the arch.
 - Printed surfaces land from 0.05 mm short to 0.1 mm proud. Every fit has to work across that range.
 - Favours reach children. A loose part should not fit the small-parts cylinder (31.7 mm wide, 57 mm deep). If it does, make it bigger or say that it must be glued.
 - Leave at least 2 mm between parts and 1.5 mm to the bed edge.
+- Colours: `reference/bambu_pla_colours.json` lists 68 Bambu PLA colours (matte, basic, silk+) with Arabic names and hex codes, from a community table, so treat the codes as approximate.
 
 ## Always
 

@@ -1,0 +1,486 @@
+{
+ "source": "جدول ألوان Bambu Lab كما تنشره مكتبة ha-bambulab المفتوحة (MIT)",
+ "lines": {
+  "matte": "PLA Matte مطفي",
+  "basic": "PLA Basic عادي",
+  "silk": "PLA Silk+ لامع"
+ },
+ "colors": [
+  {
+   "id": "matte-mandarin-orange",
+   "line": "matte",
+   "name": "Mandarin Orange",
+   "ar": "برتقالي مندرين",
+   "hex": "#f99963"
+  },
+  {
+   "id": "matte-sky-blue",
+   "line": "matte",
+   "name": "Sky Blue",
+   "ar": "أزرق سماوي",
+   "hex": "#56b7e6"
+  },
+  {
+   "id": "matte-marine-blue",
+   "line": "matte",
+   "name": "Marine Blue",
+   "ar": "أزرق بحري",
+   "hex": "#0078bf"
+  },
+  {
+   "id": "matte-ice-blue",
+   "line": "matte",
+   "name": "Ice Blue",
+   "ar": "أزرق ثلجي",
+   "hex": "#a3d8e1"
+  },
+  {
+   "id": "matte-dark-blue",
+   "line": "matte",
+   "name": "Dark Blue",
+   "ar": "كحلي",
+   "hex": "#042f56"
+  },
+  {
+   "id": "matte-nardo-gray",
+   "line": "matte",
+   "name": "Nardo Gray",
+   "ar": "رمادي ناردو",
+   "hex": "#757575"
+  },
+  {
+   "id": "matte-ash-gray",
+   "line": "matte",
+   "name": "Ash Gray",
+   "ar": "رمادي رماد",
+   "hex": "#9b9ea0"
+  },
+  {
+   "id": "matte-apple-green",
+   "line": "matte",
+   "name": "Apple Green",
+   "ar": "أخضر تفاحي",
+   "hex": "#c2e189"
+  },
+  {
+   "id": "matte-grass-green",
+   "line": "matte",
+   "name": "Grass Green",
+   "ar": "أخضر عشبي",
+   "hex": "#61c680"
+  },
+  {
+   "id": "matte-dark-green",
+   "line": "matte",
+   "name": "Dark Green",
+   "ar": "زيتي غامق",
+   "hex": "#68724d"
+  },
+  {
+   "id": "matte-charcoal",
+   "line": "matte",
+   "name": "Charcoal",
+   "ar": "أسود فحمي",
+   "hex": "#000000"
+  },
+  {
+   "id": "matte-dark-chocolate",
+   "line": "matte",
+   "name": "Dark Chocolate",
+   "ar": "بني شوكولاتة",
+   "hex": "#4d3324"
+  },
+  {
+   "id": "matte-latte-brown",
+   "line": "matte",
+   "name": "Latte Brown",
+   "ar": "لاتيه",
+   "hex": "#d3b7a7"
+  },
+  {
+   "id": "matte-dark-brown",
+   "line": "matte",
+   "name": "Dark Brown",
+   "ar": "بني رمادي",
+   "hex": "#7d6556"
+  },
+  {
+   "id": "matte-caramel",
+   "line": "matte",
+   "name": "Caramel",
+   "ar": "كراميل",
+   "hex": "#ae835b"
+  },
+  {
+   "id": "matte-sakura-pink",
+   "line": "matte",
+   "name": "Sakura Pink",
+   "ar": "وردي ساكورا",
+   "hex": "#e8afcf"
+  },
+  {
+   "id": "matte-lilac-purple",
+   "line": "matte",
+   "name": "Lilac Purple",
+   "ar": "ليلكي",
+   "hex": "#ae96d4"
+  },
+  {
+   "id": "matte-scarlet-red",
+   "line": "matte",
+   "name": "Scarlet Red",
+   "ar": "أحمر قرمزي",
+   "hex": "#de4343"
+  },
+  {
+   "id": "matte-terracotta",
+   "line": "matte",
+   "name": "Terracotta",
+   "ar": "فخاري",
+   "hex": "#b15533"
+  },
+  {
+   "id": "matte-plum",
+   "line": "matte",
+   "name": "Plum",
+   "ar": "برقوقي",
+   "hex": "#950051"
+  },
+  {
+   "id": "matte-dark-red",
+   "line": "matte",
+   "name": "Dark Red",
+   "ar": "أحمر غامق",
+   "hex": "#bb3d43"
+  },
+  {
+   "id": "matte-ivory-white",
+   "line": "matte",
+   "name": "Ivory White",
+   "ar": "أبيض عاجي",
+   "hex": "#ffffff"
+  },
+  {
+   "id": "matte-bone-white",
+   "line": "matte",
+   "name": "Bone White",
+   "ar": "أبيض عظمي",
+   "hex": "#cbc6b8"
+  },
+  {
+   "id": "matte-lemon-yellow",
+   "line": "matte",
+   "name": "Lemon Yellow",
+   "ar": "أصفر ليموني",
+   "hex": "#f7d959"
+  },
+  {
+   "id": "matte-desert-tan",
+   "line": "matte",
+   "name": "Desert Tan",
+   "ar": "بيج صحراوي",
+   "hex": "#e8dbb7"
+  },
+  {
+   "id": "basic-orange",
+   "line": "basic",
+   "name": "Orange",
+   "ar": "برتقالي",
+   "hex": "#ff6a13"
+  },
+  {
+   "id": "basic-pumpkin-orange",
+   "line": "basic",
+   "name": "Pumpkin Orange",
+   "ar": "برتقالي قرعي",
+   "hex": "#ff9016"
+  },
+  {
+   "id": "basic-blue-gray",
+   "line": "basic",
+   "name": "Blue Gray",
+   "ar": "رمادي مزرق",
+   "hex": "#5b6579"
+  },
+  {
+   "id": "basic-cobalt-blue",
+   "line": "basic",
+   "name": "Cobalt Blue",
+   "ar": "أزرق كوبالت",
+   "hex": "#0056b8"
+  },
+  {
+   "id": "basic-turquoise",
+   "line": "basic",
+   "name": "Turquoise",
+   "ar": "فيروزي",
+   "hex": "#00b1b7"
+  },
+  {
+   "id": "basic-cyan",
+   "line": "basic",
+   "name": "Cyan",
+   "ar": "سماوي قوي",
+   "hex": "#0086d6"
+  },
+  {
+   "id": "basic-blue",
+   "line": "basic",
+   "name": "Blue",
+   "ar": "أزرق غامق",
+   "hex": "#0a2989"
+  },
+  {
+   "id": "basic-gray",
+   "line": "basic",
+   "name": "Gray",
+   "ar": "رمادي",
+   "hex": "#8e9089"
+  },
+  {
+   "id": "basic-silver",
+   "line": "basic",
+   "name": "Silver",
+   "ar": "فضي",
+   "hex": "#a6a9aa"
+  },
+  {
+   "id": "basic-light-gray",
+   "line": "basic",
+   "name": "Light Gray",
+   "ar": "رمادي فاتح",
+   "hex": "#d1d3d5"
+  },
+  {
+   "id": "basic-dark-gray",
+   "line": "basic",
+   "name": "Dark Gray",
+   "ar": "رمادي غامق",
+   "hex": "#545454"
+  },
+  {
+   "id": "basic-mistletoe-green",
+   "line": "basic",
+   "name": "Mistletoe Green",
+   "ar": "أخضر غابة",
+   "hex": "#3f8e43"
+  },
+  {
+   "id": "basic-bright-green",
+   "line": "basic",
+   "name": "Bright Green",
+   "ar": "أخضر ليموني",
+   "hex": "#becf00"
+  },
+  {
+   "id": "basic-bambu-green",
+   "line": "basic",
+   "name": "Bambu Green",
+   "ar": "أخضر بامبو",
+   "hex": "#00ae42"
+  },
+  {
+   "id": "basic-black",
+   "line": "basic",
+   "name": "Black",
+   "ar": "أسود",
+   "hex": "#000000"
+  },
+  {
+   "id": "basic-brown",
+   "line": "basic",
+   "name": "Brown",
+   "ar": "بني محمر",
+   "hex": "#9d432c"
+  },
+  {
+   "id": "basic-cocoa-brown",
+   "line": "basic",
+   "name": "Cocoa Brown",
+   "ar": "بني كاكاو",
+   "hex": "#6f5034"
+  },
+  {
+   "id": "basic-beige",
+   "line": "basic",
+   "name": "Beige",
+   "ar": "بيج فاتح",
+   "hex": "#f7e6de"
+  },
+  {
+   "id": "basic-pink",
+   "line": "basic",
+   "name": "Pink",
+   "ar": "وردي قوي",
+   "hex": "#f55a74"
+  },
+  {
+   "id": "basic-indigo-purple",
+   "line": "basic",
+   "name": "Indigo Purple",
+   "ar": "بنفسجي نيلي",
+   "hex": "#482960"
+  },
+  {
+   "id": "basic-purple",
+   "line": "basic",
+   "name": "Purple",
+   "ar": "بنفسجي",
+   "hex": "#5e43b7"
+  },
+  {
+   "id": "basic-magenta",
+   "line": "basic",
+   "name": "Magenta",
+   "ar": "فوشي",
+   "hex": "#ec008c"
+  },
+  {
+   "id": "basic-red",
+   "line": "basic",
+   "name": "Red",
+   "ar": "أحمر",
+   "hex": "#c12e1f"
+  },
+  {
+   "id": "basic-maroon-red",
+   "line": "basic",
+   "name": "Maroon Red",
+   "ar": "عنابي",
+   "hex": "#9d2235"
+  },
+  {
+   "id": "basic-hot-pink",
+   "line": "basic",
+   "name": "Hot Pink",
+   "ar": "وردي فاقع",
+   "hex": "#f5547c"
+  },
+  {
+   "id": "basic-jade-white",
+   "line": "basic",
+   "name": "Jade White",
+   "ar": "أبيض",
+   "hex": "#ffffff"
+  },
+  {
+   "id": "basic-yellow",
+   "line": "basic",
+   "name": "Yellow",
+   "ar": "أصفر",
+   "hex": "#f4ee2a"
+  },
+  {
+   "id": "basic-sunflower-yellow",
+   "line": "basic",
+   "name": "Sunflower Yellow",
+   "ar": "أصفر دوار الشمس",
+   "hex": "#fec600"
+  },
+  {
+   "id": "basic-bronze",
+   "line": "basic",
+   "name": "Bronze",
+   "ar": "برونزي",
+   "hex": "#847d48"
+  },
+  {
+   "id": "basic-gold",
+   "line": "basic",
+   "name": "Gold",
+   "ar": "ذهبي",
+   "hex": "#e4bd68"
+  },
+  {
+   "id": "silk-baby-blue",
+   "line": "silk",
+   "name": "Baby Blue",
+   "ar": "أزرق طفولي",
+   "hex": "#a8c6ee"
+  },
+  {
+   "id": "silk-blue",
+   "line": "silk",
+   "name": "Blue",
+   "ar": "أزرق",
+   "hex": "#008bda"
+  },
+  {
+   "id": "silk-titan-gray",
+   "line": "silk",
+   "name": "Titan Gray",
+   "ar": "رمادي تيتان",
+   "hex": "#5f6367"
+  },
+  {
+   "id": "silk-silver",
+   "line": "silk",
+   "name": "Silver",
+   "ar": "فضي",
+   "hex": "#c8c8c8"
+  },
+  {
+   "id": "silk-candy-green",
+   "line": "silk",
+   "name": "Candy Green",
+   "ar": "أخضر لامع",
+   "hex": "#018814"
+  },
+  {
+   "id": "silk-mint",
+   "line": "silk",
+   "name": "Mint",
+   "ar": "نعناعي",
+   "hex": "#96dcb9"
+  },
+  {
+   "id": "silk-purple",
+   "line": "silk",
+   "name": "Purple",
+   "ar": "بنفسجي",
+   "hex": "#8671cb"
+  },
+  {
+   "id": "silk-candy-red",
+   "line": "silk",
+   "name": "Candy Red",
+   "ar": "أحمر لامع",
+   "hex": "#d02727"
+  },
+  {
+   "id": "silk-rose-gold",
+   "line": "silk",
+   "name": "Rose Gold",
+   "ar": "ذهبي وردي",
+   "hex": "#ba9594"
+  },
+  {
+   "id": "silk-pink",
+   "line": "silk",
+   "name": "Pink",
+   "ar": "وردي",
+   "hex": "#f7ada6"
+  },
+  {
+   "id": "silk-white",
+   "line": "silk",
+   "name": "White",
+   "ar": "أبيض لؤلؤي",
+   "hex": "#ffffff"
+  },
+  {
+   "id": "silk-champagne",
+   "line": "silk",
+   "name": "Champagne",
+   "ar": "شمبانيا",
+   "hex": "#f3cfb2"
+  },
+  {
+   "id": "silk-gold",
+   "line": "silk",
+   "name": "Gold",
+   "ar": "ذهبي",
+   "hex": "#f4a925"
+  }
+ ]
+}
