@@ -1,0 +1,321 @@
+{
+  "_meta": {
+    "scope": "Research for two sweet-favor boxes, batch-printed in PLA on Bambu Lab A2L Combo",
+    "access_note": "Bambu Lab (bambulab.com, www.bambulab.com, blog.bambulab.com, cdn.shopify.com) and review sites (tomshardware.com, notebookcheck.net) did not resolve from this session (DNS failure). All values below come from WebSearch result snippets and retailer/press listings, NOT from opened primary pages. No value is marked 'official' because no official Bambu page was read. Verify against bambulab.com before relying on any number.",
+    "confidence_key": "official = read from Bambu primary page/TDS; review = press, retailer or third-party listing or secondary copy; general = generic FDM/material guidance from blogs or vendors; unconfirmed = not found or conflicting"
+  },
+
+  "1_a2l_hardware": {
+    "build_volume": {
+      "value": "330 x 320 x 325",
+      "unit": "mm",
+      "source": "https://www.pbtech.co.nz/product/PTRBAM0033/Bambu-Lab-A2LC-A2L-Combo-Pack-with-AMS-Lite-Up-to ; https://3dprintingindustry.com/news/new-bambu-lab-a2l-3d-printer-technical-specifications-and-pricing-252057/",
+      "confidence": "review",
+      "note": "Consistent across several listings and press snippets. Not verified on bambulab.com."
+    },
+    "usable_volume_with_ams_lite_exclusion": {
+      "value": "unconfirmed",
+      "unit": "mm",
+      "source": "https://www.fauxhammer.com/de/reviews/bambu-a2l-review-big-bed-smart-ecosystem-and-a-few-awkward-questions/",
+      "confidence": "unconfirmed",
+      "note": "A spec table mentions 'additional front-to-back clearance for the moving bed' as a build-volume limit, but no number and no multicolour purge-zone figure was found. Check Bambu Studio's bed/exclusion settings for the Combo before designing near the bed edge."
+    },
+    "ams_lite_footprint": {
+      "value": "750 x 750 x 800",
+      "unit": "mm",
+      "source": "https://www.notebookcheck.net/Bambu-Lab-A2L-review-Large-build-volume-and-high-quality-at-a-fair-price-plus-a-plotter-option.1356574.0.html (search snippet)",
+      "confidence": "review",
+      "note": "Recommended footprint with AMS Lite and spool holder. Not opened directly."
+    },
+    "included_nozzle_size": {
+      "value": "unconfirmed",
+      "unit": "mm",
+      "source": "https://www.pbtech.co.nz/product/PTRBAM0033/Bambu-Lab-A2LC-A2L-Combo-Pack-with-AMS-Lite-Up-to",
+      "confidence": "unconfirmed",
+      "note": "Listing says supported nozzles are 0.2, 0.4, 0.6 and 0.8 mm. Default/included nozzle not found."
+    },
+    "nozzle_material": {
+      "value": "stainless steel nozzle, hardened steel extruder gear (per search summary)",
+      "unit": "text",
+      "source": "https://www.pbtech.co.nz/product/PTRBAM0033/Bambu-Lab-A2LC-A2L-Combo-Pack-with-AMS-Lite-Up-to (search summary)",
+      "confidence": "review",
+      "note": "Stated in a search summary; exact included-nozzle material not confirmed."
+    },
+    "max_nozzle_temp": {
+      "value": 300,
+      "unit": "C",
+      "source": "https://www.pbtech.co.nz/product/PTRBAM0033/Bambu-Lab-A2LC-A2L-Combo-Pack-with-AMS-Lite-Up-to",
+      "confidence": "review",
+      "note": "Hotend maximum."
+    },
+    "max_bed_temp": {
+      "value": 80,
+      "unit": "C",
+      "source": "https://www.pbtech.co.nz/product/PTRBAM0033/Bambu-Lab-A2LC-A2L-Combo-Pack-with-AMS-Lite-Up-to",
+      "confidence": "review",
+      "note": "Heated bed maximum."
+    },
+    "max_print_speed": {
+      "value": 500,
+      "unit": "mm/s",
+      "source": "https://www.pbtech.co.nz/product/PTRBAM0034/Bambu-Lab-A2L-Standalone-Version-Up-to-500mmS---Bu ; https://all3dp.com/4/bambu-lab-refreshes-a-series-leads-with-new-a2l-large-bed-slinger/",
+      "confidence": "review",
+      "note": "Manufacturer-stated maximum from listings. Not a measured print speed."
+    },
+    "max_acceleration": {
+      "value": 10000,
+      "unit": "mm/s^2",
+      "source": "https://www.pbtech.co.nz/product/PTRBAM0034/Bambu-Lab-A2L-Standalone-Version-Up-to-500mmS---Bu ; https://www.notebookcheck.net/Bambu-Lab-A2L-review-Large-build-volume-and-high-quality-at-a-fair-price-plus-a-plotter-option.1356574.0.html",
+      "confidence": "review",
+      "note": "Toolhead max acceleration, 10 m/s^2. Notebookcheck says it is half the X2D's figure. Outer-wall acceleration in slicer not found."
+    },
+    "max_volumetric_flow": {
+      "value": 28,
+      "unit": "mm^3/s",
+      "source": "https://www.pbtech.co.nz/product/PTRBAM0033/Bambu-Lab-A2LC-A2L-Combo-Pack-with-AMS-Lite-Up-to (search summary of listing)",
+      "confidence": "review",
+      "note": "Test conditions per listing: 150 mm round model, single outer wall, Bambu PLA Basic, 220 C. Hardened-steel 0.4 mm figure for A2L not found (24 and 28 mm^3/s tables seen were for the H2D)."
+    },
+    "build_plate_type_included": {
+      "value": "unconfirmed",
+      "unit": "text",
+      "source": "none",
+      "confidence": "unconfirmed",
+      "note": "Not found in any source read."
+    },
+    "enclosure": {
+      "value": "open frame (no enclosed chamber)",
+      "unit": "text",
+      "source": "https://www.notebookcheck.net/Bambu-Lab-A2L-review-Large-build-volume-and-high-quality-at-a-fair-price-plus-a-plotter-option.1356574.0.html ; https://www.digit.in/reviews/general/bambu-lab-a2l-3d-printer-review-once-you-start-printing-you-will-not-stop.html",
+      "confidence": "review",
+      "note": "Notebookcheck says there is no enclosed build chamber; Digit says the open frame exposes AMS Lite spools to ambient air."
+    },
+    "review_findings_vibration_tall_parts": {
+      "value": "Tom's Hardware calls out severe vibration at speed as the main flaw. Tall-part wobble on a bed slinger is a general mechanism (moving bed mass grows with the part), not a measured A2L figure.",
+      "unit": "text",
+      "source": "https://www.tomshardware.com/3d-printing/bambu-lab-a2l-3d-printer-review (search snippet, not opened)",
+      "confidence": "review",
+      "note": "No measured wobble data found. Treat tall/narrow parts as unvalidated."
+    },
+    "review_findings_noise": {
+      "value": "unconfirmed",
+      "unit": "dB",
+      "source": "none",
+      "confidence": "unconfirmed",
+      "note": "No dB figure found."
+    },
+    "review_findings_warping_bed_edges": {
+      "value": "unconfirmed",
+      "unit": "text",
+      "source": "none",
+      "confidence": "unconfirmed",
+      "note": "No review evidence found for warping at bed edges on the A2L. Note PLA warping is usually low at 80 C bed; not verified for this printer."
+    },
+    "ams_lite_filament_change_time": {
+      "value": "unconfirmed",
+      "unit": "s",
+      "source": "none",
+      "confidence": "unconfirmed",
+      "note": "No A2L-specific time found."
+    },
+    "ams_lite_purge_per_colour_change": {
+      "value": "unconfirmed",
+      "unit": "mm^3 or g",
+      "source": "https://wiki.bambulab.com/en/software/bambu-studio/reduce-wasting-during-filament-change (search snippet)",
+      "confidence": "unconfirmed",
+      "note": "Bambu wiki snippet says waste scales with the number of filament changes and Bambu Studio computes flush volume per colour pair (direction-dependent). No A2L or AMS Lite grams-per-change figure found. Forum user report: AMS Lite unloads filament after each job (not official)."
+    },
+    "price_usd": {
+      "value": "469 standalone / 569 Combo",
+      "unit": "USD",
+      "source": "https://www.tomshardware.com/3d-printing/bambu-lab-launches-big-bed-slinger-a2l-companys-h2s-lite-is-half-the-cost-of-h2s-at-just-usd469 (search snippet)",
+      "confidence": "review",
+      "note": "One listing gives EUR 379 MSRP; regional prices differ."
+    }
+  },
+
+  "2_bambu_studio_0.20mm_standard_speeds": {
+    "_note": "No official A2L profile values were read. The A1 forum/guide figures below are conflicting and secondary; the line widths in the brief were NOT verified.",
+    "outer_wall_speed": { "value": "unconfirmed", "unit": "mm/s", "source": "none", "confidence": "unconfirmed", "note": "Not found for A2L or A1 Standard." },
+    "inner_wall_speed": { "value": "unconfirmed", "unit": "mm/s", "source": "none", "confidence": "unconfirmed", "note": "Not found." },
+    "sparse_infill_speed_a1": {
+      "value": 270,
+      "unit": "mm/s",
+      "source": "https://forum.bambulab.com/t/why-is-the-h2d-printing-so-slow-compared-to-a1/170854 (search snippet)",
+      "confidence": "review",
+      "note": "Forum user comparison on 0.20mm Standard. Not an official profile read."
+    },
+    "travel_speed_a1": {
+      "value": 700,
+      "unit": "mm/s",
+      "source": "https://forum.bambulab.com/t/why-is-the-h2d-printing-so-slow-compared-to-a1/170854 (search snippet)",
+      "confidence": "review",
+      "note": "Same forum post."
+    },
+    "top_surface_speed": { "value": "unconfirmed", "unit": "mm/s", "source": "none", "confidence": "unconfirmed", "note": "Not found." },
+    "bridge_speed": { "value": "unconfirmed", "unit": "mm/s", "source": "none", "confidence": "unconfirmed", "note": "Not found." },
+    "first_layer_speed": { "value": "unconfirmed", "unit": "mm/s", "source": "https://forum.bambulab.com/t/changing-initial-layer-speed-default/226738 (search snippet)", "confidence": "unconfirmed", "note": "Forum notes the A1 0.20mm Standard file inherits this value from a base profile; value not read." },
+    "outer_wall_acceleration_a1": {
+      "value": 6000,
+      "unit": "mm/s^2",
+      "source": "https://forum.bambulab.com/t/why-is-the-h2d-printing-so-slow-compared-to-a1/170854 (search snippet)",
+      "confidence": "review",
+      "note": "Forum post cites 6000 as normal printing acceleration for A1. A speed-tuning blog gives 10000 for A1/A1 Mini. CONFLICT; not resolved."
+    },
+    "line_width_outer_wall": { "value": 0.42, "unit": "mm", "source": "brief only", "confidence": "unconfirmed", "note": "Figure supplied in the brief; not verified against Bambu Studio profile JSON (GitHub and bambulab.com fetches failed or returned 404)." },
+    "line_width_inner_wall": { "value": 0.45, "unit": "mm", "source": "brief only", "confidence": "unconfirmed", "note": "Figure supplied in the brief; not verified." },
+    "printer_applies_to": "A1 figures only where stated; A2L profile not found."
+  },
+
+  "3_bambu_pla_materials": {
+    "pla_basic": {
+      "density": { "value": 1.26, "unit": "g/cm^3", "source": "https://www.matterhackers.com/r/FyDJby (comparison table, search snippet)", "confidence": "review", "note": "Secondary retailer table; test method not stated." },
+      "tensile_xy": { "value": "39 +/- 2", "unit": "MPa", "source": "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/494/product_id/2236 (copy of Bambu PLA Basic TDS, search snippet)", "confidence": "review", "note": "ISO 527 / GB/T 1040. Secondary host of the Bambu TDS; original cdn.shopify.com PDF could not be fetched." },
+      "tensile_z": { "value": "35 +/- 3", "unit": "MPa", "source": "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/494/product_id/2236 (search snippet)", "confidence": "review", "note": "Same source." },
+      "youngs_modulus_xy": { "value": "2680 +/- 130", "unit": "MPa", "source": "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/494/product_id/2236 (search snippet)", "confidence": "review", "note": "Tensile modulus. Bending modulus not separately confirmed." },
+      "youngs_modulus_z": { "value": "2160 +/- 90", "unit": "MPa", "source": "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/494/product_id/2236 (search snippet)", "confidence": "review", "note": "Same source." },
+      "bending_modulus": { "value": "unconfirmed", "unit": "MPa", "source": "none", "confidence": "unconfirmed", "note": "Not separated from tensile modulus in sources read." },
+      "hdt_0_45mpa": { "value": "unconfirmed", "unit": "C", "source": "none", "confidence": "unconfirmed", "note": "Not found for PLA Basic. Marble (56 C) and Pure (56 C at 1.8 MPa) figures are other products; do not substitute." },
+      "vicat_tg": { "value": "unconfirmed", "unit": "C", "source": "none", "confidence": "unconfirmed", "note": "Not found for PLA Basic." },
+      "nozzle_temp": { "value": "unconfirmed", "unit": "C", "source": "none", "confidence": "unconfirmed", "note": "Not found in sources read; check Bambu Studio preset." },
+      "bed_temp": { "value": "unconfirmed", "unit": "C", "source": "none", "confidence": "unconfirmed", "note": "Not found in sources read." },
+      "max_volumetric_speed": { "value": "unconfirmed", "unit": "mm^3/s", "source": "none", "confidence": "unconfirmed", "note": "Not found." },
+      "spool_net_weight": { "value": "unconfirmed", "unit": "g", "source": "none", "confidence": "unconfirmed", "note": "Not found; typical retail spool is 1 kg but not confirmed here." }
+    },
+    "pla_matte": {
+      "density": { "value": 1.31, "unit": "g/cm^3", "source": "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/513/product_id/2261 (TDS v2.0, ISO 1183, search snippet); https://www.matterhackers.com/r/FyDJby", "confidence": "review", "note": "Consistent across TDS copy and retailer." },
+      "tensile_xy": { "value": "32 +/- 3", "unit": "MPa", "source": "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/513/product_id/2261 (search snippet)", "confidence": "review", "note": "ISO 527. Retailer listings say 30 +/- 5 (different test set)." },
+      "tensile_z": { "value": "25 +/- 2", "unit": "MPa", "source": "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/513/product_id/2261 (search snippet)", "confidence": "review", "note": "ISO 527." },
+      "vicat": { "value": "63", "unit": "C", "source": "https://www.3dmart.com.tw/en/products/bambu-lab-pla-matte-filament-series ; MatterHackers listing (search snippets)", "confidence": "review", "note": "Two sources agree." },
+      "hdt_0_45mpa": { "value": "57 (3DMart) vs 52 (MatterHackers)", "unit": "C", "source": "https://www.3dmart.com.tw/en/products/bambu-lab-pla-matte-filament-series ; https://www.matterhackers.com/r/FyDJby", "confidence": "unconfirmed", "note": "CONFLICT between retailers. The stated load (0.45 MPa) was not confirmed. Use the official TDS." },
+      "melt_index": { "value": "39.4 +/- 3.2 (TDS) vs 18.0 +/- 3.2 g/10 min (MatterHackers)", "unit": "g/10 min at 210 C, 2.16 kg", "source": "search snippets", "confidence": "unconfirmed", "note": "Not comparable; ignore for design." },
+      "nozzle_bed_temp_max_volumetric_speed_spool_weight": { "value": "unconfirmed", "unit": "various", "source": "none", "confidence": "unconfirmed", "note": "Not found." }
+    }
+  },
+
+  "4_food_contact": {
+    "bambu_pla_pure_claim": {
+      "value": "Bambu says the PLA Pure filament uses five ingredients, each checked against EU Regulation 10/2011. The claim covers the filament only, not finished prints. Bambu does not market it as 'food safe'.",
+      "unit": "text",
+      "source": "https://www.notebookcheck.net/Bambu-Lab-PLA-Pure-launches-as-certified-filament-for-toys-and-food-safe-use-cases.1322998.0.html ; https://3dprintingindustry.com/news/bambu-lab-launches-pla-pure-a-new-filament-engineered-for-safer-home-printing-252515/ (search snippets)",
+      "confidence": "review",
+      "note": "This is PLA Pure, not PLA Basic or Matte. Bambu's own product page was not reachable."
+    },
+    "pla_basic_food_contact": {
+      "value": "unconfirmed",
+      "unit": "text",
+      "source": "none",
+      "confidence": "unconfirmed",
+      "note": "No Bambu food-contact statement for PLA Basic or Matte was found. Do not assume it is food-contact certified."
+    },
+    "print_limits_cited": {
+      "value": "Sources warn against holding liquids because of layer lines, against heat above roughly 60-70 C, and against acidic, alkaline, solvent or corrosive contact. The cutoff temperature differs between sources.",
+      "unit": "text",
+      "source": "https://forum.bambulab.com/t/can-bambu-lab-put-their-liability-where-their-mouth-is/254888 (search snippet, forum discussion)",
+      "confidence": "general",
+      "note": "Forum/press, not an official Bambu statement."
+    },
+    "recommendation": "Design the box so sweets are wrapped and do not touch the PLA, or add a food-safe paper or foil liner. Do not describe the printed part as food-safe."
+  },
+
+  "5_incense_heat": {
+    "bukhoor_charcoal_surface_temp": {
+      "value": "unconfirmed",
+      "unit": "C",
+      "source": "https://etd.auburn.edu/bitstream/handle/10415/5013/FINAL%20THESIS%20DOCUMENT.pdf;sequence=2 (charcoal pyrometer thesis, values not read)",
+      "confidence": "unconfirmed",
+      "note": "No reliable measured figure found. A Flickr tag page says typical compositions burn at 220-260 C, but it is non-authoritative and does not name the heat source. Retailer guide says bukhoor placed directly on glowing charcoal scorches. Measure before quoting a number."
+    },
+    "pla_glass_transition": { "value": 60, "unit": "C", "source": "https://www.makeitfrom.com/material-properties/Polylactic-Acid-PLA-Polylactide (search snippet)", "confidence": "review", "note": "Generic PLA." },
+    "pla_hdt_0_45mpa": { "value": 65, "unit": "C", "source": "https://www.makeitfrom.com/material-properties/Polylactic-Acid-PLA-Polylactide (search snippet)", "confidence": "review", "note": "Generic PLA, 455 kPa. Max use temp listed as 50 C." },
+    "pla_hdt_astm_d648": { "value": 49, "unit": "C", "source": "https://3dp.seas.harvard.edu/files/2023/01/PLAMDS.pdf (search snippet)", "confidence": "review", "note": "Conflicts with the 65 C figure above; load/method differs." },
+    "conclusion": "Generic PLA softens under load from roughly 50-65 C, which is well below any burning-charcoal or incense zone. Use it to justify a 'never burn anything inside' warning. The exact charcoal temperature is unconfirmed, so do not quote one."
+  },
+
+  "6_candy_sizes": {
+    "chocolate_square": { "value": "unconfirmed", "unit": "mm x mm x mm, g", "source": "none", "confidence": "unconfirmed", "note": "Not searched specifically." },
+    "truffle_ball": { "value": "unconfirmed", "unit": "mm diameter, g", "source": "none", "confidence": "unconfirmed", "note": "Search did not return truffle data." },
+    "toffee": { "value": "unconfirmed", "unit": "mm, g", "source": "none", "confidence": "unconfirmed", "note": "Not searched." },
+    "malabbas_sugared_almond": {
+      "value": "approx. 4 g per almond (derived: 1 lb / 110 pieces = 453.6 g / 110 = 4.1 g)",
+      "unit": "g per piece",
+      "source": "https://nuts.com/jordan-almonds/dark-green.html (search snippet: about 110 per pound)",
+      "confidence": "unconfirmed",
+      "note": "Derived by me from a retailer count for a different brand; not a stated spec. No Malabbas dimensions found. Dimensions remain unconfirmed; weigh a sample."
+    }
+  },
+
+  "7_fdm_guidance": {
+    "max_unsupported_overhang_pla": {
+      "value": 45,
+      "unit": "deg from vertical (reference convention varies)",
+      "source": "https://help.prusa3d.com/en/article/modeling-with-3d-printing-in-mind_164135/ ; https://all3dp.com/2/3d-printing-overhang-how-to-master-overhangs-exceeding-45/ ; https://help.autodesk.com/cloudhelp/ENU/Fusion-GenerativeDesign/files/GD-TERM-OVERHANG-ANGLE.htm (search snippets)",
+      "confidence": "general",
+      "note": "Consensus of blogs and CAD help. Autodesk measures from the build plate. Check the slicer's convention. Cooling and layer height change this."
+    },
+    "max_clean_bridge_length": {
+      "value": "unconfirmed (vendor: spans above 50 mm need support; MIT student study: about 2-3 mm before spaghetti)",
+      "unit": "mm",
+      "source": "https://fab.cba.mit.edu/classes/863.25/people/SaleemAldajani/week3/groupassignment/slides/sdajani_htmaa_week3_groupassignment.pdf ; https://qidi3d.com/en-br/blogs/news/3d-printing-bridging-techniques-guide (search snippets)",
+      "confidence": "unconfirmed",
+      "note": "Sources conflict by an order of magnitude. Keep bridges short (under about 10 mm) and test."
+    },
+    "press_fit_clearance": {
+      "value": "0 to 0.05 (Bambu-class lab guide); 0.05 to 0.15 (Sovol)",
+      "unit": "mm per side or total (not specified in snippet)",
+      "source": "https://wiki.cci.arts.ac.uk/books/digital-fabrication-lab/page/design-the-clearance-and-tolerance ; https://www.sovol3d.com/blogs/news/fdm-3d-printing-tolerances-clearances-how-to-design-parts-that-fit (search snippets)",
+      "confidence": "general",
+      "note": "Sources disagree on whether the number is per side. Test a tolerance piece."
+    },
+    "sliding_clearance_fit": {
+      "value": "0.15 to 0.2 (lab guide, Bambu); 0.1 to 0.2 (Snapmaker); 0.2 to 0.3 (Sovol)",
+      "unit": "mm",
+      "source": "https://www.snapmaker.com/blog/3d-printing-tolerances ; https://www.sovol3d.com/blogs/news/fdm-3d-printing-tolerances-clearances-how-to-design-parts-that-fit (search snippets)",
+      "confidence": "general",
+      "note": "Range across sources."
+    },
+    "screw_hole_self_tap": {
+      "value": "about 0.1 smaller than screw diameter (example: 3 mm screw, 2.9 mm hole)",
+      "unit": "mm",
+      "source": "https://wiki.cci.arts.ac.uk/books/digital-fabrication-lab/page/design-the-clearance-and-tolerance (search snippet)",
+      "confidence": "general",
+      "note": "Example only."
+    },
+    "threads_printed": {
+      "value": "Do not print M3 threads; use heat-set inserts. For M6 and larger, add 0.2 to 0.3 clearance.",
+      "unit": "text",
+      "source": "https://wiki.cci.arts.ac.uk/books/digital-fabrication-lab/page/design-the-clearance-and-tolerance (search snippet)",
+      "confidence": "general",
+      "note": "Printed-thread advice is inconsistent across sources."
+    },
+    "snap_fit_clearance": {
+      "value": "0.4 baseline (one source); flex distance matters more than the gap",
+      "unit": "mm",
+      "source": "https://www.sovol3d.com/blogs/news/fdm-3d-printing-tolerances-clearances-how-to-design-parts-that-fit (search snippet)",
+      "confidence": "general",
+      "note": "Single source for 0.4 value."
+    },
+    "min_embossed_line_width_and_depth_vertical_wall_0_4_nozzle": {
+      "value": "unconfirmed",
+      "unit": "mm",
+      "source": "none",
+      "confidence": "unconfirmed",
+      "note": "Not searched. Common blog rule of thumb is around one nozzle width (0.4 mm), but no source was read. Test a sample."
+    }
+  },
+
+  "conflicts_and_gaps": [
+    "A2L primary specs (bambulab.com) not reachable: all A2L values are press/retailer-derived.",
+    "A2L exclusion zone with AMS Lite: not found.",
+    "A2L included nozzle size, build plate type, purge per colour change, filament change time: not found.",
+    "A1 outer-wall acceleration: 6000 (forum) vs 10000 (speed-tuning blog).",
+    "A1 Standard line widths 0.42/0.45 (brief): not verified.",
+    "PLA Matte HDT: 57 C (3DMart) vs 52 C (MatterHackers). Tensile 32/25 MPa (TDS copy) vs 30 +/- 5 (retailer).",
+    "PLA Basic HDT, Vicat, nozzle/bed temps, max volumetric speed, spool weight: not found.",
+    "PLA HDT at 0.45 MPa: 65 C (makeitfrom) vs 49 C (Harvard datasheet, ASTM D648).",
+    "Food contact: Bambu claim applies to PLA Pure only; PLA Basic/Matte status unconfirmed.",
+    "Bukhoor/charcoal surface temperature: unconfirmed.",
+    "Candy dimensions (chocolate, truffle, toffee, malabbas): unconfirmed except a derived ~4 g per sugared almond from a different brand.",
+    "Bridge length: vendor says 50 mm, MIT student study says 2-3 mm."
+  ]
+}
